@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin & Audit Portal – Blink2Speak</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-soft: #f1f5f9;
+      --sidebar-bg: #ffffff;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --radius-md: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.dark {
+      --bg: #020617;
+      --bg-soft: #030712;
+      --sidebar-bg: #030712;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      width: 100%;
+      min-height: 100vh;
+    }
+    aside {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: #ffffff;
+    }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
+      font-size: 14px; color: var(--text-muted);
+      text-decoration: none; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-link.active { background: var(--accent); color: #ffffff; font-weight: 600; }
+    .nav-link:hover:not(.active) { background: rgba(148, 163, 184, 0.12); color: var(--text-main); }
+    main { display: flex; flex-direction: column; background: var(--bg-soft); width: 100%; overflow-y: auto; }
+    .topbar {
+      height: 68px; padding: 0 32px;
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .theme-toggle {
+      background: transparent; border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 6px 14px; cursor: pointer;
+      font-size: 13px; color: var(--text-main);
+    }
+    .content { padding: 32px; max-width: 1250px; margin: 0 auto; width: 100%; }
+
+    /* KPI Summary Row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+    .section-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-size: 18px; font-weight: 700; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+    td { padding: 12px; border-bottom: 1px solid var(--border-subtle); }
+    tr:last-child td { border-bottom: none; }
+    .action-badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;
+    }
+    .act-INSERT { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+    .act-UPDATE { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    .act-DELETE { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+    .btn-create {
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      background: var(--accent); color: white; border: none; cursor: pointer;
+    }
+    .btn-toggle-active {
+      padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border-subtle);
+    }
+    .btn-active { background: rgba(16, 185, 129, 0.15); color: #059669; border-color: #10b981; }
+    .btn-inactive { background: rgba(239, 68, 68, 0.15); color: #dc2626; border-color: #ef4444; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: none; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px;
+    }
+    .modal-card {
+      background: var(--sidebar-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      width: 100%; max-width: 500px; padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px;
+    }
+    .modal-close { background: transparent; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border-subtle); background: transparent; color: inherit;
+      font-size: 14px; outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-logo">🛡️</div>
+        <div>
+          <div style="font-weight:700;">Blink2Speak</div>
+          <div style="font-size:11px; color:var(--text-muted);">Admin & DBMS Audit</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <!-- Rebuilt dynamically by api.js -->
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div style="font-size: 18px; font-weight: 600;">System Administration & Security Audits</div>
+        <div class="topbar-right">
+          <div id="clock" style="font-size: 13px; color: var(--text-muted);">--:--:--</div>
+          <button class="theme-toggle" id="themeToggle">🌓 Theme</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- System Health Stats -->
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Accounts</div>
+            <div class="kpi-val" id="kpiUsers">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Patients Enrolled</div>
+            <div class="kpi-val" id="kpiPatients">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Devices</div>
+            <div class="kpi-val" id="kpiDevices">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Audit Entries</div>
+            <div class="kpi-val" id="kpiAudit">--</div>
+          </div>
+        </div>
+
+        <!-- Section 1: User Account Management -->
+        <div class="section-card">
+          <div class="section-title">
+            <span>👥 User Accounts & Access Control (RBAC)</span>
+            <button class="btn-create" onclick="openUserModal()">+ Create User Account</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Full Name</th>
+                  <th>Account Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable">
+                <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Patient-Caregiver Shift Assignment Manager -->
+        <div class="section-card">
+          <div class="section-title">
+            <span>🔗 Patient-Caregiver Care Schedules</span>
+            <button class="btn-create" style="background:#3b82f6;" onclick="openAssignModal()">+ Assign Caregiver</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Severity</th>
+                  <th>Assigned Caregiver</th>
+                  <th>Shift</th>
+                  <th>Start Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assignmentsTable">
+                <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Loading assignments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Hardware Devices -->
+        <div class="section-card">
+          <div class="section-title">
+            <span>📷 Connected Hardware Devices & Webcams</span>
+            <span style="font-size:12px; color:var(--text-muted);">Calibrated with user settings</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Device ID</th>
+                  <th>Camera Model</th>
+                  <th>Assigned Patient</th>
+                  <th>Status</th>
+                  <th>Last Calibrated</th>
+                </tr>
+              </thead>
+              <tbody id="devicesTable">
+                <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Loading devices...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 4: Audit Log (Automated Database Triggers) -->
+        <div class="section-card">
+          <div class="section-title">
+            <span>📜 Audit_Log (Automated Database Triggers)</span>
+            <span style="background:rgba(239,68,68,0.12); color:var(--danger); padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600;">
+              Active Triggers: Patient, Saved_Message, User_Settings
+            </span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>User / Actor</th>
+                  <th>Table</th>
+                  <th>Action</th>
+                  <th>Captured State</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="auditTable">
+                <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">Loading audit logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Create User -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create New User Account</h3>
+        <button class="modal-close" onclick="closeModal('userModal')">&times;</button>
+      </div>
+      <form id="userForm">
+        <div class="form-group">
+          <label for="newUsername">Username</label>
+          <input type="text" id="newUsername" placeholder="e.g. care_neha" required />
+        </div>
+        <div class="form-group">
+          <label for="newPassword">Password</label>
+          <input type="password" id="newPassword" value="password123" required />
+        </div>
+        <div class="form-group">
+          <label for="newRole">Role</label>
+          <select id="newRole">
+            <option value="Patient">Patient</option>
+            <option value="Caregiver">Caregiver</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn-create" style="background:transparent; color:inherit; border:1px solid var(--border-subtle);" onclick="closeModal('userModal')">Cancel</button>
+          <button type="submit" class="btn-create">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Assign Caregiver -->
+  <div class="modal-backdrop" id="assignModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Assign Caregiver to Patient</h3>
+        <button class="modal-close" onclick="closeModal('assignModal')">&times;</button>
+      </div>
+      <form id="assignForm">
+        <div class="form-group">
+          <label for="assignPatientId">Select Patient</label>
+          <select id="assignPatientId" required></select>
+        </div>
+        <div class="form-group">
+          <label for="assignCaregiverId">Select Caregiver</label>
+          <select id="assignCaregiverId" required></select>
+        </div>
+        <div class="form-group">
+          <label for="assignStartDate">Start Date</label>
+          <input type="date" id="assignStartDate" required />
+        </div>
+        <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn-create" style="background:transparent; color:inherit; border:1px solid var(--border-subtle);" onclick="closeModal('assignModal')">Cancel</button>
+          <button type="submit" class="btn-create" style="background:#3b82f6;">Confirm Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    // Enforce role guard: Admin only!
+    checkPageAccess(['Admin']);
+
+    if (localStorage.getItem("eyev_theme") === "dark") document.body.classList.add("dark");
+    const themeBtn = document.getElementById("themeToggle");
+    themeBtn?.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("eyev_theme", document.body.classList.contains("dark") ? "dark" : "light");
+    });
+
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN');
+    }, 1000);
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function openUserModal() {
+      document.getElementById('userModal').style.display = 'flex';
+    }
+
+    async function openAssignModal() {
+      try {
+        const pRes = await apiRequest('/patients');
+        const cRes = await apiRequest('/caregivers/my-patients'); // Or all caregivers
+        
+        const pSel = document.getElementById('assignPatientId');
+        pSel.innerHTML = (pRes.data || []).map(p => `<option value="${p.patient_id}">${p.name} (ID: ${p.patient_id})</option>`).join('');
+
+        const cSel = document.getElementById('assignCaregiverId');
+        cSel.innerHTML = `
+          <option value="1">Priya Nair (Day Shift)</option>
+          <option value="2">Rahul Verma (Night Shift)</option>
+          <option value="3">Sneha Patil (Rotating)</option>
+        `;
+
+        document.getElementById('assignStartDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('assignModal').style.display = 'flex';
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadAdminData() {
+      try {
+        // System stats
+        const statRes = await apiRequest('/admin/system-stats');
+        if (statRes.data) {
+          document.getElementById('kpiUsers').textContent = statRes.data.total_users || 0;
+          document.getElementById('kpiPatients').textContent = statRes.data.total_patients || 0;
+          document.getElementById('kpiDevices').textContent = statRes.data.active_devices || 0;
+          document.getElementById('kpiAudit').textContent = statRes.data.total_audit_entries || 0;
+        }
+
+        // Users
+        const usersRes = await apiRequest('/admin/users');
+        const uBody = document.getElementById('usersTable');
+        uBody.innerHTML = (usersRes.data || []).map(u => {
+          const isActive = u.is_active !== undefined ? u.is_active : true;
+          return `
+            <tr>
+              <td>#${u.user_id}</td>
+              <td><strong>${u.username}</strong></td>
+              <td><span style="font-weight:600;">${u.role}</span></td>
+              <td>${u.full_name || '--'}</td>
+              <td>
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${isActive ? '#10b981' : '#ef4444'}; margin-right:6px;"></span>
+                ${isActive ? 'Active' : 'Deactivated'}
+              </td>
+              <td>
+                <button class="btn-toggle-active ${isActive ? 'btn-active' : 'btn-inactive'}" onclick="toggleUserStatus(${u.user_id}, ${!isActive})">
+                  ${isActive ? 'Deactivate' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Assignments
+        const assignRes = await apiRequest('/admin/assignments');
+        const aBody = document.getElementById('assignmentsTable');
+        aBody.innerHTML = (assignRes.data || []).map(a => `
+          <tr>
+            <td><strong>${a.patient_name}</strong></td>
+            <td><span class="action-badge" style="background:rgba(245,158,11,0.2); color:#f59e0b;">${a.severity_level || 'Moderate'}</span></td>
+            <td>${a.caregiver_name}</td>
+            <td>${a.shift || 'General'}</td>
+            <td>${a.start_date ? new Date(a.start_date).toLocaleDateString() : '--'}</td>
+            <td><span style="color:${a.status === 'Active' ? '#10b981' : 'var(--text-muted)'}; font-weight:600;">${a.status}</span></td>
+            <td>
+              ${a.status === 'Active' ? `
+                <button class="btn-toggle-active btn-inactive" onclick="endAssignment(${a.patient_id}, ${a.caregiver_id})">End</button>
+              ` : '<span style="color:var(--text-muted); font-size:11px;">Ended</span>'}
+            </td>
+          </tr>
+        `).join('');
+
+        // Devices
+        const devRes = await apiRequest('/admin/devices');
+        const devBody = document.getElementById('devicesTable');
+        devBody.innerHTML = (devRes.data || []).map(d => `
+          <tr>
+            <td>#${d.device_id}</td>
+            <td><strong>${d.camera_type}</strong></td>
+            <td>${d.patient_name || 'Unassigned'}</td>
+            <td><span style="background:rgba(16,185,129,0.2); color:#10b981; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600;">${d.status}</span></td>
+            <td>${d.last_calibrated ? new Date(d.last_calibrated).toLocaleString() : 'N/A'}</td>
+          </tr>
+        `).join('');
+
+        // Audit Logs
+        const auditRes = await apiRequest('/admin/audit-logs');
+        const auditBody = document.getElementById('auditTable');
+        auditBody.innerHTML = (auditRes.data || []).map(l => {
+          const jsonDisplay = l.new_value ? (typeof l.new_value === 'string' ? l.new_value : JSON.stringify(l.new_value)) : (l.old_value ? JSON.stringify(l.old_value) : '{}');
+          return `
+            <tr>
+              <td>#${l.log_id}</td>
+              <td><strong>${l.username || 'System Trigger'}</strong> (${l.role || 'System'})</td>
+              <td><code>${l.table_name}</code></td>
+              <td><span class="action-badge act-${l.action}">${l.action}</span></td>
+              <td style="max-width:350px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:monospace; font-size:11px;">
+                ${jsonDisplay}
+              </td>
+              <td>${l.changed_at ? new Date(l.changed_at).toLocaleTimeString() : '--'}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Admin load error:', err);
+      }
+    }
+
+    async function toggleUserStatus(userId, newActiveStatus) {
+      try {
+        await apiRequest(`/admin/users/${userId}/status`, {
+          method: 'PUT',
+          body: JSON.stringify({ is_active: newActiveStatus })
+        });
+        showToast('User status updated successfully.');
+        loadAdminData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function endAssignment(patientId, caregiverId) {
+      try {
+        await apiRequest(`/admin/assignments/${patientId}/${caregiverId}`, {
+          method: 'DELETE'
+        });
+        showToast('Assignment ended.');
+        loadAdminData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // Submit New User Form
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newPassword').value;
+      const role = document.getElementById('newRole').value;
+
+      try {
+        await apiRequest('/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({ username, password, role })
+        });
+        showToast(`User ${username} created successfully!`);
+        closeModal('userModal');
+        loadAdminData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Submit Assignment Form
+    document.getElementById('assignForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const patient_id = document.getElementById('assignPatientId').value;
+      const caregiver_id = document.getElementById('assignCaregiverId').value;
+      const start_date = document.getElementById('assignStartDate').value;
+
+      try {
+        await apiRequest('/admin/assignments', {
+          method: 'POST',
+          body: JSON.stringify({ patient_id, caregiver_id, start_date })
+        });
+        showToast('Caregiver assigned successfully!');
+        closeModal('assignModal');
+        loadAdminData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    loadAdminData();
+  </script>
+</body>
+</html>

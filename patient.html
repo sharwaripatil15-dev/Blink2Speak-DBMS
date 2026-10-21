@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blink2Speak - Patient Communication Hub</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-soft: #f1f5f9;
+      --sidebar-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #8ccf23;
+      --accent-soft: rgba(140, 207, 35, 0.15);
+      --border-subtle: #e2e8f0;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --radius-md: 16px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.dark {
+      --bg: #020617;
+      --bg-soft: #030712;
+      --sidebar-bg: #030712;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      width: 100%;
+      min-height: 100vh;
+    }
+    aside {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #a3e635, #4ade80);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: #022c22;
+    }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
+      font-size: 14px; color: var(--text-muted);
+      text-decoration: none; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-link.active { background: var(--accent); color: #022c22; font-weight: 600; }
+    .nav-link:hover:not(.active) { background: rgba(148, 163, 184, 0.12); color: var(--text-main); }
+    main { display: flex; flex-direction: column; background: var(--bg-soft); width: 100%; overflow-y: auto; }
+    .topbar {
+      height: 68px; padding: 0 32px;
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .theme-toggle {
+      background: transparent; border: 1px solid var(--border-subtle);
+      border-radius: 999px; padding: 6px 14px; cursor: pointer;
+      font-size: 13px; color: var(--text-main);
+    }
+    .content { padding: 32px; max-width: 1200px; margin: 0 auto; width: 100%; }
+    
+    /* Welcome banner */
+    .patient-header {
+      background: linear-gradient(135deg, rgba(140, 207, 35, 0.15), rgba(74, 222, 128, 0.1));
+      border: 1px solid rgba(140, 207, 35, 0.3);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .patient-header h1 { font-size: 24px; font-weight: 700; }
+    .patient-header p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+    
+    /* Quick Emergency Section */
+    .section-title {
+      font-size: 18px; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .emerg-btn {
+      padding: 22px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid;
+      background: var(--sidebar-bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .emerg-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+    }
+    .emerg-btn:active { transform: translateY(0); }
+    .emerg-btn .icon { font-size: 32px; }
+    .emerg-btn .label { font-size: 16px; font-weight: 700; }
+    .emerg-btn .desc { font-size: 12px; color: var(--text-muted); }
+
+    .btn-help { border-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
+    .btn-help .label { color: #dc2626; }
+    .btn-pain { border-color: #f97316; background: rgba(249, 115, 22, 0.08); }
+    .btn-pain .label { color: #ea580c; }
+    .btn-water { border-color: #0284c7; background: rgba(2, 132, 199, 0.08); }
+    .btn-water .label { color: #0284c7; }
+    .btn-toilet { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.08); }
+    .btn-toilet .label { color: #7c3aed; }
+
+    /* Input Modes Section */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .mode-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+    .mode-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+    }
+    .mode-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .mode-title { font-size: 17px; font-weight: 600; }
+    .mode-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+    /* Recent Communication Table */
+    .history-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+    .table-responsive { width: 100%; overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12px; text-transform: uppercase; }
+    td { padding: 14px; border-bottom: 1px solid var(--border-subtle); }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .badge-morse { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
+    .badge-predefined { background: rgba(140, 207, 35, 0.2); color: #4d7c0f; }
+    .badge-tap { background: rgba(168, 85, 247, 0.15); color: #9333ea; }
+    .badge-alert { background: rgba(239, 68, 68, 0.2); color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-logo">👁️</div>
+        <div>
+          <div style="font-weight:700;">Blink2Speak</div>
+          <div style="font-size:11px; color:var(--text-muted);">Patient Portal</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <!-- Rendered dynamically by api.js -->
+      </nav>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div style="font-size: 16px; font-weight: 600;">Patient Communication Dashboard</div>
+        <div class="topbar-right">
+          <button class="theme-toggle" id="themeToggle">🌓 Theme</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- Welcome banner -->
+        <div class="patient-header">
+          <div>
+            <h1 id="welcomeHeading">Welcome, Patient</h1>
+            <p id="patientSub">Use your camera, screen tap, or quick alerts to express your needs instantly.</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <a href="asepsettingin.html" style="text-decoration:none;">
+              <button style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 500; color: inherit;">
+                ⚙️ Calibrate Sensitivity
+              </button>
+            </a>
+          </div>
+        </div>
+
+        <!-- Section 1: Instant Emergency Buttons -->
+        <div class="section-title">🚨 Instant Quick Alerts (Dispatches to Caregiver Monitor)</div>
+        <div class="emergency-grid">
+          <button class="emerg-btn btn-help" onclick="sendQuickAlert('I need immediate medical help', 'Critical')">
+            <div class="icon">🆘</div>
+            <div class="label">EMERGENCY HELP</div>
+            <div class="desc">Triggers critical alarm for nurses</div>
+          </button>
+          <button class="emerg-btn btn-pain" onclick="sendQuickAlert('I am in severe pain, need medication', 'High')">
+            <div class="icon">⚡</div>
+            <div class="label">SEVERE PAIN</div>
+            <div class="desc">Request clinical pain relief</div>
+          </button>
+          <button class="emerg-btn btn-water" onclick="sendQuickAlert('I need drinking water please', 'Medium')">
+            <div class="icon">💧</div>
+            <div class="label">WATER</div>
+            <div class="desc">Request drinking water</div>
+          </button>
+          <button class="emerg-btn btn-toilet" onclick="sendQuickAlert('I need assistance to use restroom', 'High')">
+            <div class="icon">🚻</div>
+            <div class="label">TOILET / RESTROOM</div>
+            <div class="desc">Request mobility / hygiene help</div>
+          </button>
+        </div>
+
+        <!-- Section 2: Input Modes -->
+        <div class="section-title">💬 Expressive Communication Modes</div>
+        <div class="modes-grid">
+          <a href="asepcaminput.html" class="mode-card">
+            <div class="mode-icon">👁️</div>
+            <div class="mode-title">Blink to Speak</div>
+            <div class="mode-desc">Use intentional eye blinks via camera. Real-time Morse code decoding with voice synthesis.</div>
+          </a>
+          <a href="pressconvert.html" class="mode-card">
+            <div class="mode-icon">👆</div>
+            <div class="mode-title">Tap to Speak</div>
+            <div class="mode-desc">Single-button or spacebar tapping. Short/long press translates directly into spoken text.</div>
+          </a>
+          <a href="asepsavedmsg.html" class="mode-card">
+            <div class="mode-icon">💾</div>
+            <div class="mode-title">Saved Phrases</div>
+            <div class="mode-desc">Pre-recorded messages categorized for emergency, comfort, food, and family communication.</div>
+          </a>
+          <a href="learnmorsecode.html" class="mode-card">
+            <div class="mode-icon">📖</div>
+            <div class="mode-title">Learn Morse Code</div>
+            <div class="mode-desc">Interactive cheat-sheet and practice guide for letters A–Z, numbers 0–9, and common commands.</div>
+          </a>
+        </div>
+
+        <!-- Section 3: Recent Activity Log (Read-only) -->
+        <div class="section-title" style="justify-content: space-between;">
+          <span>⏱️ My Recent Messages</span>
+          <a href="asephistory.html" style="font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600;">View Full Log →</a>
+        </div>
+        <div class="history-card">
+          <div class="table-responsive">
+            <table id="recentTable">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Message</th>
+                  <th>Input Method</th>
+                  <th>Delivered To</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentTbody">
+                <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">Loading messages...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    // Enforce role guard: Patient only!
+    checkPageAccess(['Patient']);
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeToggle");
+    if (localStorage.getItem("eyev_theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+    themeBtn?.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("eyev_theme", document.body.classList.contains("dark") ? "dark" : "light");
+    });
+
+    const user = Auth.getUser();
+    if (user) {
+      document.getElementById('welcomeHeading').textContent = `Welcome, ${user.name || user.username}`;
+    }
+
+    // Load recent history
+    async function loadRecentHistory() {
+      try {
+        const res = await apiRequest('/messages/history?limit=5');
+        const tbody = document.getElementById('recentTbody');
+        if (!res.data || res.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No messages sent yet. Try tapping an emergency button or starting a camera session!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = res.data.map(m => {
+          const dt = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          let methodBadge = `<span class="badge badge-morse">${m.method}</span>`;
+          if (m.method === 'tap') methodBadge = `<span class="badge badge-tap">tap</span>`;
+          if (m.method === 'predefined') methodBadge = `<span class="badge badge-predefined">phrase</span>`;
+
+          const alertBadge = m.alert_id 
+            ? `<span class="badge badge-alert">Alert ${m.alert_severity} (${m.alert_status})</span>`
+            : `<span style="color:var(--text-muted); font-size:12px;">Delivered</span>`;
+
+          return `
+            <tr>
+              <td style="color:var(--text-muted); font-size:13px;">${dt}</td>
+              <td style="font-weight:600;">${m.message_text}</td>
+              <td>${methodBadge}</td>
+              <td style="color:var(--text-muted); font-size:13px;">${m.delivered_to || 'Caregiver Monitor'}</td>
+              <td>${alertBadge}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('History load error:', err);
+      }
+    }
+
+    // Speak text using Web Speech API
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    // Send Quick Alert Button Handler
+    async function sendQuickAlert(text, severity) {
+      try {
+        speakText(text);
+        const res = await apiRequest('/messages', {
+          method: 'POST',
+          body: JSON.stringify({
+            message_text: text,
+            method: 'predefined',
+            delivered_to: 'Caregiver Alert Monitor'
+          })
+        });
+
+        if (res.success) {
+          showToast(`Dispatched: "${text}"`);
+          loadRecentHistory();
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    loadRecentHistory();
+  </script>
+</body>
+</html>

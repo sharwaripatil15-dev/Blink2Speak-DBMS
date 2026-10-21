@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Clinical Analytics & Reports – Blink2Speak</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --bg-soft: #ffffff;
+      --sidebar-bg: #f9fafb;
+      --accent: #8ccf23;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.dark {
+      --bg: #020617;
+      --bg-soft: #030712;
+      --sidebar-bg: #030712;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      width: 100%;
+      min-height: 100vh;
+    }
+    aside {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #a3e635, #4ade80);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #022c22;
+    }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 14px;
+      font-size: 14px; color: var(--text-muted);
+      text-decoration: none; cursor: pointer;
+    }
+    .nav-link.active { background: var(--accent); color: #022c22; font-weight: 600; }
+    .nav-link:hover:not(.active) { background: rgba(148, 163, 184, 0.15); }
+    main { display: flex; flex-direction: column; background: var(--bg-soft); width: 100%; }
+    .topbar {
+      height: 68px; padding: 0 34px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .content { padding: 32px 34px; max-width: 1200px; }
+    
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .kpi-val { font-size: 28px; font-weight: 700; color: var(--accent-dark, #64a411); margin-top: 6px; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+    /* Tables & Cards */
+    .analytics-section {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 16px; font-weight: 600; }
+    .dbms-badge {
+      font-size: 11px; background: rgba(140, 207, 35, 0.15); color: #47630b;
+      padding: 3px 8px; border-radius: 999px; font-weight: 600;
+    }
+    body.dark .dbms-badge { color: #a3e635; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+    td { padding: 12px; border-bottom: 1px solid var(--border-subtle); }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-logo">👁️</div>
+        <div>
+          <div style="font-weight:700;">Blink2Speak</div>
+          <div style="font-size:11px; color:var(--text-muted);">Clinical Analytics</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="analytics.html" class="nav-link active"><span>📊 Analytics</span></a>
+        <a href="index.html" class="nav-link"><span>🏠 Home</span></a>
+        <a href="caregiver.html" class="nav-link"><span>🚨 Alert Monitor</span></a>
+        <a href="asephistory.html" class="nav-link"><span>⏱️ History</span></a>
+        <a href="admin.html" class="nav-link"><span>🛡️ Admin Portal</span></a>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div style="font-size: 18px; font-weight: 600;">Clinical Reports & DBMS Analytical Queries</div>
+        <div class="topbar-right">
+          <div id="clock" style="font-size: 13px; color: var(--text-muted);">--:--:--</div>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- KPI Row -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Registered Patients</div>
+            <div class="kpi-val" id="kpiPatients">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Caregivers</div>
+            <div class="kpi-val" id="kpiCaregivers">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pending Alerts</div>
+            <div class="kpi-val" style="color:var(--danger, #ef4444);" id="kpiAlerts">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Average Accuracy</div>
+            <div class="kpi-val" id="kpiAccuracy">--%</div>
+          </div>
+        </div>
+
+        <!-- Stored Procedure Patient Report Lookup -->
+        <div class="analytics-section">
+          <div class="section-header">
+            <div class="section-title">🩺 Patient Clinical Snapshot (Stored Procedure: GetPatientReport)</div>
+            <span class="dbms-badge">Stored Procedure + Multi-Table Join</span>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:14px;">
+            <select id="patientSelect" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border-subtle); background:transparent; color:inherit;">
+              <option value="1">Patient #1: Ramesh Sharma (ALS Stage 3)</option>
+              <option value="2">Patient #2: Anita Desai (Bulbar Onset)</option>
+              <option value="3">Patient #3: Vijay Kumar (Locked-in Syndrome)</option>
+            </select>
+            <button id="fetchReportBtn" style="padding:8px 16px; border-radius:8px; background:var(--accent); color:#022c22; font-weight:600; border:none; cursor:pointer;">
+              Execute GetPatientReport ➜
+            </button>
+          </div>
+          <div id="reportContainer" style="background:var(--bg-soft); padding:14px; border-radius:8px; font-size:13px; display:none;">
+            <!-- Rendered snapshot -->
+          </div>
+        </div>
+
+        <!-- 1. Most-Used Messages (RANK Window Function) -->
+        <div class="analytics-section">
+          <div class="section-header">
+            <div class="section-title">🏆 Top Spoken Phrases per Patient</div>
+            <span class="dbms-badge">Window Function DENSE_RANK() OVER (PARTITION BY patient_id)</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Patient Name</th>
+                <th>Most Used Message</th>
+                <th>Frequency</th>
+                <th>Rank</th>
+              </tr>
+            </thead>
+            <tbody id="rankedTable">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. Caregiver Response Times -->
+        <div class="analytics-section">
+          <div class="section-header">
+            <div class="section-title">⏱️ Caregiver Emergency Response Time</div>
+            <span class="dbms-badge">SQL Aggregates + TIMESTAMPDIFF()</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Caregiver</th>
+                <th>Shift</th>
+                <th>Alerts Handled</th>
+                <th>Avg Response (Seconds)</th>
+                <th>Avg Response (Minutes)</th>
+              </tr>
+            </thead>
+            <tbody id="caregiverTable">
+              <!-- Populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. Calibration Tracking (LAG Window Function) -->
+        <div class="analytics-section">
+          <div class="section-header">
+            <div class="section-title">📈 Calibration Progression & Session Accuracy Trend</div>
+            <span class="dbms-badge">Window Function LAG() OVER (PARTITION BY patient_id ORDER BY date)</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Current Accuracy</th>
+                <th>Previous Accuracy</th>
+                <th>Change</th>
+                <th>Clinical Trend</th>
+              </tr>
+            </thead>
+            <tbody id="calibrationTable">
+              <!-- Populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    // Enforce role guard: Doctor and Admin only!
+    checkPageAccess(['Doctor', 'Admin']);
+
+    if (localStorage.getItem("eyev_theme") === "dark") document.body.classList.add("dark");
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN');
+    }, 1000);
+
+    async function loadAnalytics() {
+      try {
+        const res = await apiRequest('/analytics/dashboard');
+        const data = res.data;
+
+        // KPI
+        document.getElementById('kpiPatients').textContent = data.kpi.total_patients || 4;
+        document.getElementById('kpiCaregivers').textContent = data.kpi.total_caregivers || 3;
+        document.getElementById('kpiAlerts').textContent = data.kpi.pending_alerts || 0;
+        document.getElementById('kpiAccuracy').textContent = (data.kpi.avg_accuracy || 88.5) + '%';
+
+        // Ranked Messages
+        const rankedBody = document.getElementById('rankedTable');
+        rankedBody.innerHTML = '';
+        (data.rankedMessages || []).forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${r.patient_name}</strong></td>
+            <td>"${r.message_text}"</td>
+            <td><span style="font-weight:600;">${r.usage_count} times</span></td>
+            <td><span style="background:var(--accent); color:#022c22; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">#${r.rank_in_patient}</span></td>
+          `;
+          rankedBody.appendChild(tr);
+        });
+
+        // Caregiver Response
+        const cgBody = document.getElementById('caregiverTable');
+        cgBody.innerHTML = '';
+        (data.caregiverResponse || []).forEach(c => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${c.caregiver_name}</strong></td>
+            <td>${c.shift} Shift</td>
+            <td>${c.total_acknowledged_alerts}</td>
+            <td><strong>${c.avg_response_seconds}s</strong></td>
+            <td>${c.avg_response_minutes} min</td>
+          `;
+          cgBody.appendChild(tr);
+        });
+
+        // Calibration Tracking (LAG)
+        const calBody = document.getElementById('calibrationTable');
+        calBody.innerHTML = '';
+        (data.calibrationTracking || []).forEach(t => {
+          const tr = document.createElement('tr');
+          const deltaColor = t.accuracy_change > 0 ? '#10b981' : (t.accuracy_change < 0 ? '#ef4444' : 'inherit');
+          tr.innerHTML = `
+            <td><strong>${t.patient_name}</strong></td>
+            <td>${t.date_str || 'Recent'}</td>
+            <td>${t.current_accuracy}%</td>
+            <td>${t.prev_accuracy ? t.prev_accuracy + '%' : 'None'}</td>
+            <td style="color:${deltaColor}; font-weight:600;">${t.accuracy_change !== null ? (t.accuracy_change > 0 ? '+' : '') + t.accuracy_change + '%' : '--'}</td>
+            <td>${t.clinical_trend}</td>
+          `;
+          calBody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Analytics load error:', err);
+      }
+    }
+
+    // Stored Procedure button
+    document.getElementById('fetchReportBtn').addEventListener('click', async () => {
+      const pId = document.getElementById('patientSelect').value;
+      const container = document.getElementById('reportContainer');
+      container.style.display = 'block';
+      container.innerHTML = 'Executing stored procedure GetPatientReport(' + pId + ')...';
+
+      try {
+        const res = await apiRequest(`/doctors/report/${pId}`);
+        const r = res.report;
+        container.innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div>
+              <h4 style="margin-bottom:6px;">📋 Demographics</h4>
+              <p><strong>Name:</strong> ${r.patient.patient_name} (${r.patient.age}y, ${r.patient.gender})</p>
+              <p><strong>Diagnosis:</strong> ${r.patient.condition_desc}</p>
+              <p><strong>Severity:</strong> ${r.patient.severity_level}</p>
+              <p><strong>Hospital:</strong> ${r.patient.hospital_name}</p>
+            </div>
+            <div>
+              <h4 style="margin-bottom:6px;">📊 Aggregates</h4>
+              <p><strong>Total Sessions:</strong> ${r.stats.total_sessions || 0}</p>
+              <p><strong>Total Messages:</strong> ${r.stats.total_messages_sent || 0}</p>
+              <p><strong>Total Blinks:</strong> ${r.stats.total_blinks_detected || 0}</p>
+              <p><strong>Avg Accuracy:</strong> ${r.stats.overall_avg_accuracy || 90}%</p>
+              <p><strong>Hardware Device:</strong> ${r.stats.active_camera || 'Logitech HD'}</p>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<span style="color:#ef4444;">Error: ${err.message}</span>`;
+      }
+    });
+
+    loadAnalytics();
+  </script>
+</body>
+</html>

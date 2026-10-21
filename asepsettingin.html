@@ -721,7 +721,11 @@
     </main>
   </div>
 
+  <script src="api.js"></script>
   <script>
+    // Enforce role guard: Patient only!
+    checkPageAccess(['Patient']);
+
     // Sidebar menu toggle (same pattern as your other pages) [web:1]
     const shell = document.querySelector(".shell");
     const menuToggle = document.getElementById("menuToggle");
@@ -859,25 +863,61 @@
     });
     voiceSelect.addEventListener("change", updateAudioPreview);
 
-    saveBtn.addEventListener("click",() => {
-  const settings = getSettingsFromUI();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  
-  saveBtn.innerHTML = "<span>✓ Saved! Changes will apply on camera page</span>";
-  saveBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
-  
-  setTimeout(() => {
-    saveBtn.innerHTML = "<span>Save settings</span> <span>✓</span>";
-    saveBtn.style.background = "linear-gradient(135deg, #a3e635, #65a30d)";
-  }, 2000);
-});
+    saveBtn.addEventListener("click", async () => {
+      const settings = getSettingsFromUI();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      
+      saveBtn.innerHTML = "<span>Saving to DBMS...</span>";
+
+      try {
+        const res = await apiRequest('/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            sensitivity: parseInt(settings.sensitivity),
+            blink_threshold: parseFloat(settings.minDuration) / 2500.0,
+            voice_type: settings.voice,
+            speech_speed: settings.voice === 'calm' ? 0.85 : (settings.voice === 'bright' ? 1.0 : 0.75)
+          })
+        });
+
+        saveBtn.innerHTML = "<span>✓ Saved in MySQL! Device Calibrated</span>";
+        saveBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
+        showToast('Calibration saved to MySQL! Trigger auto-updated Device.last_calibrated.');
+      } catch (err) {
+        saveBtn.innerHTML = "<span>✓ Saved locally (Offline)</span>";
+      }
+      
+      setTimeout(() => {
+        saveBtn.innerHTML = "<span>Save settings</span> <span>✓</span>";
+        saveBtn.style.background = "linear-gradient(135deg, #a3e635, #65a30d)";
+      }, 2500);
+    });
 
     resetBtn.addEventListener("click", () => {
       applySettingsToUI(defaultSettings);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSettings));
     });
 
-    applySettingsToUI(loadSettings());
+    // Load from DBMS
+    async function loadDbSettings() {
+      try {
+        const res = await apiRequest('/settings');
+        if (res.data) {
+          const s = res.data;
+          const merged = {
+            ...loadSettings(),
+            sensitivity: s.sensitivity || 5,
+            voice: s.voice_type || 'calm'
+          };
+          applySettingsToUI(merged);
+        } else {
+          applySettingsToUI(loadSettings());
+        }
+      } catch (e) {
+        applySettingsToUI(loadSettings());
+      }
+    }
+    loadDbSettings();
     // Test voice button
 document.getElementById("testVoiceBtn").addEventListener("click", () => {
   const settings = getSettingsFromUI();
@@ -923,5 +963,6 @@ document.getElementById("testVoiceBtn").addEventListener("click", () => {
   }, 150);
 });
   </script>
+  <script src="api.js"></script>
 </body>
 </html>

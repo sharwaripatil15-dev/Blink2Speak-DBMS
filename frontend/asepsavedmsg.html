@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Messages – Blink2Speak</title>
+
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --bg-soft: #ffffff;
+      --sidebar-bg: #f9fafb;
+      --accent: #8ccf23;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --radius-lg: 22px;
+      --radius-full: 999px;
+      --transition-fast: 0.25s ease;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body.dark {
+      --bg: #020617;
+      --bg-soft: #020617;
+      --sidebar-bg: #030712;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: #111827;
+      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      width: 100%;
+      min-height: 100vh;
+      transition: grid-template-columns 0.25s ease;
+    }
+
+    /* collapsed state */
+    .shell.menu-hidden {
+      grid-template-columns: 0 minmax(0, 1fr);
+    }
+    .shell.menu-hidden aside {
+      transform: translateX(-260px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Sidebar */
+    aside {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #a3e635, #4ade80);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #022c22;
+      box-shadow: 0 12px 26px rgba(132, 204, 22, 0.6);
+    }
+
+    .brand-text-main {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        background var(--transition-fast),
+        color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .nav-link-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #e5f6bf;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #47630b;
+      font-size: 13px;
+    }
+
+    .nav-link span:last-child {
+      flex: 1;
+    }
+
+    .nav-link:hover {
+      transform: translateY(-1px);
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-main);
+    }
+
+    .nav-link.active {
+      background: #8ccf23;
+      color: #f9fafb;
+      font-weight: 600;
+    }
+
+    .nav-link.active .nav-link-icon {
+      background: #f9fafb;
+      color: #8ccf23;
+    }
+
+    body.dark .nav-link.active {
+      background: #8ccf23;
+      color: #022c22;
+    }
+
+    /* Main + top bar */
+    main {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-soft);
+    }
+
+    .topbar {
+      height: 68px;
+      padding: 0 34px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* menu toggle button */
+    .menu-toggle {
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background: var(--sidebar-bg);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition:
+        background var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .menu-toggle:hover {
+      transform: translateY(-1px);
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    .clock {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background: rgba(248, 250, 252, 0.9);
+    }
+
+    body.dark .clock {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .theme-toggle {
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: transparent;
+      transition:
+        transform var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    /* Content */
+    .content {
+      padding: 26px 42px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    h1.page-title {
+      text-align: center;
+      margin-bottom: 4px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    h1.page-title::after {
+      content: "";
+      display: block;
+      width: 80px;
+      height: 3px;
+      margin: 10px auto 0;
+      background: linear-gradient(to right, #8ccf23, #4ade80);
+      border-radius: 999px;
+    }
+
+    .category-title {
+      margin-top: 26px;
+      margin-bottom: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #2563eb;
+      padding-left: 10px;
+      border-left: 5px solid #ffd5c2;
+    }
+
+    .category-title::after {
+      content: "";
+      display: block;
+      height: 2px;
+      margin-top: 4px;
+      background: linear-gradient(to right, #bfdbfe, transparent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .msg-card {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      border: 1.5px solid #ffd5c2;
+      transition: 0.2s ease;
+      font-size: 18px;
+      color: #020617;
+    }
+
+    .msg-card:hover {
+      background: #fff7f3;
+      transform: translateY(-3px);
+      border-color: #ffbfa6;
+    }
+
+    body.dark .msg-card {
+      background: #020617;
+      color: #f9fafb;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+      border-color: #1d7f1f;
+    }
+
+    body.dark .msg-card:hover {
+      background: #111827;
+      border-color: #40f916;
+    }
+
+    @media (max-width: 960px) {
+      .shell {
+        grid-template-columns: 70px minmax(0, 1fr);
+      }
+      .brand-text {
+        display: none;
+      }
+      .nav-link span:last-child {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      aside {
+        display: none;
+      }
+      .content {
+        padding: 22px 18px 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar -->
+ 
+
+      <aside>
+      <div class="brand">
+        <div class="brand-logo">👁️</div>
+        <div class="brand-text">
+          <span class="brand-text-main">Blink2Speak</span>
+          <span class="brand-text-sub">EyeVoice</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html" class="nav-link">
+          <div class="nav-link-icon">🏠</div>
+          <span>Home</span>
+        </a>
+        <a href="asepcaminput.html" class="nav-link">
+          <div class="nav-link-icon">👁️</div>
+          <span>Blink-2-Speak</span>
+        </a>
+         
+         <a href="pressconvert.html" class="nav-link">
+          <div class="nav-link-icon">⏱️</div>
+          <span>Tab-2-Speak</span>
+        </a>
+
+        
+        <a href="asephistory.html" class="nav-link">
+          <div class="nav-link-icon">⏱️</div>
+          <span>History</span>
+        </a>
+       <a class="nav-link active">
+          <div class="nav-link-icon">💾</div>
+          <span>Saved Messages</span></a>
+        <a href="learnmorsecode.html" class="nav-link">
+          <div class="nav-link-icon">📘</div>
+          <span>Morse Code</span>
+        </a>
+        <a href="asepinfo.html" class="nav-link">
+          <div class="nav-link-icon">📘</div>
+          <span>User Guide</span>
+        </a>
+         <a href="asepsettingin.html" class="nav-link">
+          <div class="nav-link-icon">⚙️</div>
+          <span>Settings</span>
+        </a>
+    
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main>
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">☰</button>
+          <div class="topbar-title">Saved Messages</div>
+        </div>
+        <div class="topbar-right">
+          <div id="clock" class="clock">--:--:--</div>
+          <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <section class="content">
+        <h1 class="page-title">Saved Messages — Blink2Speak</h1>
+
+        <!-- Dynamic Container for Categories & Phrases -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <div>
+            <p style="font-size:14px; color:var(--text-muted);">Loaded dynamically from MySQL <code>Saved_Message</code> & <code>Message_Category</code> tables</p>
+          </div>
+          <button id="addPhraseBtn" style="padding:8px 16px; border-radius:8px; background:var(--accent); color:#022c22; font-weight:600; border:none; cursor:pointer;">
+            + Add New Phrase
+          </button>
+        </div>
+
+        <div id="categoriesContainer">
+          <!-- Dynamically populated from /api/messages/saved -->
+        </div>
+
+        <!-- Add Phrase Modal Dialog -->
+        <div id="addModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center;">
+          <div style="background:var(--bg-soft); border:1px solid var(--border-subtle); padding:24px; border-radius:16px; width:90%; max-width:400px;">
+            <h3 style="margin-bottom:14px;">Add Custom Phrase (DBMS CRUD)</h3>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px; display:block; margin-bottom:4px;">Category</label>
+              <select id="newCatSelect" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-subtle); background:transparent; color:inherit;">
+                <option value="1">Emergency</option>
+                <option value="2">Basic Needs</option>
+                <option value="3">Comfort & Pain</option>
+                <option value="4">Medical Request</option>
+                <option value="5">Social & Greetings</option>
+              </select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px; display:block; margin-bottom:4px;">Phrase Text</label>
+              <input type="text" id="newPhraseText" placeholder="e.g. Please bring my glasses" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-subtle); background:transparent; color:inherit;" />
+            </div>
+            <div style="margin-bottom:16px;">
+              <label style="font-size:12px; display:block; margin-bottom:4px;">Priority</label>
+              <select id="newPrioritySelect" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-subtle); background:transparent; color:inherit;">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button onclick="document.getElementById('addModal').style.display='none'" style="padding:6px 14px; border-radius:8px; border:1px solid var(--border-subtle); background:transparent; color:inherit; cursor:pointer;">Cancel</button>
+              <button id="savePhraseConfirmBtn" style="padding:6px 14px; border-radius:8px; background:var(--accent); color:#022c22; font-weight:600; border:none; cursor:pointer;">Save to DBMS</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    checkPageAccess(['Patient', 'Caregiver', 'Admin']);
+
+    const shell = document.querySelector(".shell");
+    const menuToggle = document.getElementById("menuToggle");
+    menuToggle.addEventListener("click", () => shell.classList.toggle("menu-hidden"));
+
+    function updateClock() {
+      const clockEl = document.getElementById("clock");
+      clockEl.textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const bodyEl = document.body;
+    const toggleBtn = document.getElementById("themeToggle");
+    const iconSpan = document.getElementById("themeIcon");
+
+    function applyTheme(theme) {
+      if (theme === "dark") { bodyEl.classList.add("dark"); iconSpan.textContent = "☀️"; }
+      else { bodyEl.classList.remove("dark"); iconSpan.textContent = "🌙"; }
+    }
+    const savedTheme = localStorage.getItem("eyev_theme");
+    applyTheme(savedTheme || "light");
+    toggleBtn.addEventListener("click", () => {
+      const newTheme = bodyEl.classList.contains("dark") ? "light" : "dark";
+      localStorage.setItem("eyev_theme", newTheme);
+      applyTheme(newTheme);
+    });
+
+    /* ================= TEXT TO SPEECH & DBMS LOGGING ================= */
+    function speakMessage(text) {
+      if (!text) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-IN";
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function handleCardClick(text, isEmergency) {
+      speakMessage(text);
+
+      try {
+        const res = await apiRequest('/messages', {
+          method: 'POST',
+          body: JSON.stringify({
+            message_text: text,
+            method: 'predefined'
+          })
+        });
+
+        if (res.emergency_alert_triggered) {
+          showToast('🚨 EMERGENCY ALERT Triggered in DBMS & Dispatched to Caregiver!', false);
+        } else {
+          showToast(`Logged to History: "${text}"`);
+        }
+      } catch (err) {
+        console.warn('API message log fallback:', err.message);
+      }
+    }
+
+    async function loadSavedMessages() {
+      const container = document.getElementById('categoriesContainer');
+      try {
+        const res = await apiRequest('/messages/saved');
+        const categories = res.categories || [];
+        const messages = res.data || [];
+
+        container.innerHTML = '';
+
+        categories.forEach(cat => {
+          const catMsgs = messages.filter(m => m.category_id === cat.category_id);
+          if (catMsgs.length === 0) return;
+
+          const catTitle = document.createElement('h2');
+          catTitle.className = 'category-title';
+          catTitle.style.marginTop = '24px';
+          catTitle.textContent = `${cat.name === 'Emergency' ? '🚨' : (cat.name === 'Basic Needs' ? '🍽️' : '💬')} ${cat.name}`;
+          container.appendChild(catTitle);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid';
+
+          catMsgs.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'msg-card';
+            card.innerHTML = `${m.priority === 'Critical' ? '🚨' : ''} ${m.text}`;
+            card.onclick = () => handleCardClick(m.text, cat.name === 'Emergency');
+            grid.appendChild(card);
+          });
+
+          container.appendChild(grid);
+        });
+      } catch (err) {
+        console.error('Failed to load saved messages:', err);
+      }
+    }
+
+    // Modal controls for Add Phrase
+    document.getElementById('addPhraseBtn').onclick = () => {
+      document.getElementById('addModal').style.display = 'flex';
+    };
+
+    document.getElementById('savePhraseConfirmBtn').onclick = async () => {
+      const catId = document.getElementById('newCatSelect').value;
+      const text = document.getElementById('newPhraseText').value.trim();
+      const priority = document.getElementById('newPrioritySelect').value;
+
+      if (!text) {
+        alert('Please enter phrase text');
+        return;
+      }
+
+      try {
+        await apiRequest('/messages/saved', {
+          method: 'POST',
+          body: JSON.stringify({ category_id: parseInt(catId), text, priority })
+        });
+        showToast('Phrase saved to MySQL Saved_Message table!');
+        document.getElementById('addModal').style.display = 'none';
+        document.getElementById('newPhraseText').value = '';
+        loadSavedMessages();
+      } catch (err) {
+        alert('Failed: ' + err.message);
+      }
+    };
+
+    loadSavedMessages();
+  </script>
+</body>
+</html>

@@ -998,6 +998,7 @@
     </div>
   </div>
 
+  <script src="api.js"></script>
   <script>
     // Clock & Theme
     function updateClock() {
@@ -1044,30 +1045,67 @@
     });
   </script>
 
+  <script src="api.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
 
   <script>
+    // Enforce role guard: Patient only!
+    checkPageAccess(['Patient']);
+
     // ============ LOAD SETTINGS FROM SETTINGS PAGE ============
-const SETTINGS_KEY = "eyev_settings";
+    const SETTINGS_KEY = "eyev_settings";
 
-function loadUserSettings() {
-  const stored = localStorage.getItem(SETTINGS_KEY);
-  const defaults = {
-    detectionEnabled: true,
-    sensitivity: 5,
-    minDuration: 500,
-    clickSound: true,
-    volume: 70,
-    voice: "calm",
-  };
-  return stored ? { ...defaults, ...JSON.parse(stored) } : defaults;
-}
+    function loadUserSettings() {
+      const stored = localStorage.getItem(SETTINGS_KEY);
+      const defaults = {
+        detectionEnabled: true,
+        sensitivity: 5,
+        minDuration: 500,
+        clickSound: true,
+        volume: 70,
+        voice: "calm",
+        speed: 0.9
+      };
+      return stored ? { ...defaults, ...JSON.parse(stored) } : defaults;
+    }
 
-const userSettings = loadUserSettings();
-console.log("📋 Loaded user settings:", userSettings);
-// ==========================================================
+    const userSettings = loadUserSettings();
+    
+    // Sync backend settings if available
+    (async function syncBackendSettings() {
+      try {
+        const res = await apiRequest('/settings');
+        if (res.data) {
+          if (res.data.sensitivity) userSettings.sensitivity = res.data.sensitivity;
+          if (res.data.voice_type) userSettings.voice = res.data.voice_type;
+          if (res.data.speech_speed) userSettings.speed = parseFloat(res.data.speech_speed);
+        }
+      } catch (e) {}
+    })();
+
+    // Camera Stream Lifecycle Management
+    let activeMediaStream = null;
+    let activeCamInstance = null;
+
+    function stopCamera() {
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+        activeMediaStream = null;
+      }
+      if (video && video.srcObject) {
+        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch(e){}
+        video.srcObject = null;
+      }
+      if (activeCamInstance) {
+        try { activeCamInstance.stop(); } catch(e){}
+        activeCamInstance = null;
+      }
+    }
+    window.addEventListener('beforeunload', stopCamera);
+    window.addEventListener('pagehide', stopCamera);
+    // ==========================================================
 
     
     const video = document.getElementById("video");
@@ -1423,13 +1461,15 @@ function beepResume() {
     video.style.display = "block";
     startBtn.style.display = "none";
     statusBadge.textContent = "Active";
-        saveToHistory("📹 Camera Started");
+    await startBackendSession();
+    saveToHistory("📹 Camera Started");
 
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
           audio: false
         });
 
+        activeMediaStream = stream;
         video.srcObject = stream;
 
         const cam = new Camera(video, {
@@ -1437,6 +1477,7 @@ function beepResume() {
           width: 640,
           height: 480
         });
+        activeCamInstance = cam;
         cam.start();
       } catch (error) {
         alert("Camera error: " + error.message);
@@ -1466,7 +1507,6 @@ function beepResume() {
       const baseSensitivity = 0.20;
       const sensitivityAdjustment = (10 - userSettings.sensitivity) * 0.015;
       const BLINK_THRESHOLD = baseSensitivity + sensitivityAdjustment;
-      console.log(`🎯 Blink threshold set to: ${BLINK_THRESHOLD.toFixed(3)} (sensitivity: ${userSettings.sensitivity}/10)`);
       const now = Date.now();
 
       // Check individual eyes for single eye blink (wink) - NOW ERASES SINGLE CHARACTER
@@ -1702,15 +1742,12 @@ function beepResume() {
         console.log("Decoded text after:", decodedText);
         console.log("Speaking word:", correctedWord);
         
-        // Speak the corrected word
+        // Speak the corrected word (single invocation)
         speakText(correctedWord);
-        // Speak the corrected word
-  speakText(correctedWord);
-  
-  // AUTO-SAVE TO HISTORY
-  saveToHistory(correctedWord);
-  
-  beepWordComplete();
+        
+        // AUTO-SAVE TO HISTORY
+        saveToHistory(correctedWord);
+        
         beepWordComplete();
         
         // Reset for next word
@@ -1739,27 +1776,54 @@ function beepResume() {
         lastSentenceSpeak = now;
       }
     }
-    // ============ HISTORY INTEGRATION ============
-const HISTORY_KEY = "eyev_history";
+    // ============ DBMS & HISTORY INTEGRATION ============
+    const HISTORY_KEY = "eyev_history";
+    let currentSessionId = null;
 
-function saveToHistory(messageText) {
-  if (!messageText || !messageText.trim()) return;
-  
-  try {
-    const existingHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    const newEntry = {
-      text: messageText.trim(),
-      timestamp: Date.now()
-    };
-    existingHistory.unshift(newEntry);
-    const trimmedHistory = existingHistory.slice(0, 50);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmedHistory));
-    console.log("✅ Saved to history:", messageText);
-  } catch (error) {
-    console.error("Error saving to history:", error);
-  }
-}
-// ============================================
+    async function startBackendSession() {
+      try {
+        const res = await apiRequest('/sessions/start', { method: 'POST' });
+        if (res && res.session_id) {
+          currentSessionId = res.session_id;
+          console.log("✅ DBMS Session initialized ID:", currentSessionId);
+        }
+      } catch(e) {
+        console.warn("Guest session without DB login");
+      }
+    }
+
+    async function saveToHistory(messageText) {
+      if (!messageText || !messageText.trim()) return;
+      const clean = messageText.trim();
+      
+      // 1. Local cache fallback
+      try {
+        const existingHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        existingHistory.unshift({ text: clean, timestamp: Date.now() });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(existingHistory.slice(0, 50)));
+      } catch (e) {}
+
+      // 2. Real Backend Database INSERT into Message_History
+      try {
+        const res = await apiRequest('/messages', {
+          method: 'POST',
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            message_text: clean,
+            method: 'morse'
+          })
+        });
+
+        if (res && res.emergency_alert_triggered) {
+          showToast('🚨 Critical Alert Automatically Created in Database Trigger!', false);
+        } else {
+          showToast(`Logged to DBMS: "${clean}"`);
+        }
+      } catch (error) {
+        console.warn("Could not save to DBMS (offline fallback active):", error.message);
+      }
+    }
+    // ============================================
     let selectedVoice = null;
 
     function loadVoices() {
@@ -1776,21 +1840,24 @@ function saveToHistory(messageText) {
   const utter = new SpeechSynthesisUtterance(text.trim());
   if (selectedVoice) utter.voice = selectedVoice;
   
-  // Apply voice style from settings
+  // Apply voice style & calibrated speed from settings
+  const baseRate = userSettings.speed || 0.9;
   if (userSettings.voice === "calm") {
-    utter.rate = 0.85;
+    utter.rate = baseRate * 0.95;
     utter.pitch = 0.95;
   } else if (userSettings.voice === "bright") {
-    utter.rate = 1.0;
+    utter.rate = baseRate * 1.05;
     utter.pitch = 1.15;
   } else if (userSettings.voice === "robotic") {
-    utter.rate = 0.75;
+    utter.rate = baseRate * 0.85;
     utter.pitch = 0.85;
+  } else {
+    utter.rate = baseRate;
   }
   
   // Apply volume from settings (0-100 to 0-1)
-  utter.volume = userSettings.volume / 100;
-  utter.lang = "en-IN";
+  utter.volume = (userSettings.volume || 80) / 100;
+  utter.lang = userSettings.language || "en-IN";
   speechSynthesis.speak(utter);
 }
 

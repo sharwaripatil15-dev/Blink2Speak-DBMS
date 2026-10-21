@@ -299,6 +299,7 @@ body{
     </div>
 
     <div class="controls">
+      <button onclick="speakAndSaveDb()">🔊 Speak & Log DBMS</button>
       <button onclick="backspace()">⌫ Back</button>
       <button onclick="clearAll()">🗑 Clear</button>
     </div>
@@ -308,12 +309,11 @@ body{
 </div>
 </div>
 
-<video id="cam" autoplay muted playsinline style="display:none"></video>
-
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-
+<script src="api.js"></script>
 <script>
+// Role guard: Patient only!
+checkPageAccess(['Patient']);
+
 /* ===== MENU ===== */
 function toggleMenu(){
   const s=document.querySelector(".shell");
@@ -322,15 +322,32 @@ function toggleMenu(){
   b.textContent=s.classList.contains("hide-menu")?"✖":"☰";
 }
 
+/* ===== LOAD SETTINGS ===== */
+let patientSettings = { voice: "calm", speed: 0.9, volume: 80 };
+(async function initSettings() {
+  try {
+    const res = await apiRequest('/settings');
+    if (res.data) {
+      patientSettings.voice = res.data.voice_type || "calm";
+      patientSettings.speed = parseFloat(res.data.speech_speed || 0.9);
+    }
+  } catch(e){}
+})();
+
 /* ===== SPEECH ===== */
 let speakEnabled=true;
 function toggleSpeak(){
   speakEnabled=!speakEnabled;
   speakBtn.textContent=speakEnabled?"🔊 Speak ON":"🔇 Speak OFF";
 }
+
 function speak(text){
   if(!speakEnabled||!text.trim()) return;
-  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text.trim());
+  utter.rate = patientSettings.speed || 0.9;
+  utter.lang = "en-IN";
+  speechSynthesis.speak(utter);
 }
 
 /* ===== AUDIO BEEP ===== */
@@ -343,13 +360,15 @@ function beep(ms){
   });
 }
 
-/* ===== MORSE MAP ===== */
+/* ===== MORSE MAP (A–Z & Digits 0–9) ===== */
 const map={
-".-":"A","-...":"B","-.-.":"C","-..":"D",".":"E",
-"..-.":"F","--.":"G","....":"H","..":"I",".---":"J",
-"-.-":"K",".-..":"L","--":"M","-.":"N","---":"O",
-".--.":"P","--.-":"Q",".-.":"R","...":"S","-":"T",
-"..-":"U","...-":"V",".--":"W","-..-":"X","-.--":"Y","--..":"Z"
+  ".-":"A","-...":"B","-.-.":"C","-..":"D",".":"E",
+  "..-.":"F","--.":"G","....":"H","..":"I",".---":"J",
+  "-.-":"K",".-..":"L","--":"M","-.":"N","---":"O",
+  ".--.":"P","--.-":"Q",".-.":"R","...":"S","-":"T",
+  "..-":"U","...-":"V",".--":"W","-..-":"X","-.--":"Y","--..":"Z",
+  "-----":"0",".----":"1","..---":"2","...--":"3","....-":"4",
+  ".....":"5","-....":"6","--...":"7","---..":"8","----.":"9"
 };
 
 let current="",result="",pauseTimer=null;
@@ -389,12 +408,9 @@ function update(){
 function backspace(){
   clearTimeout(pauseTimer);
 
-  // Case 1: remove dot/dash while typing
   if (current.length > 0) {
     current = current.slice(0, -1);
-  }
-  // Case 2: remove last letter (ignore trailing space)
-  else if (result.length > 0) {
+  } else if (result.length > 0) {
     if (result.endsWith(" ")) {
       result = result.slice(0, -1);
     }
@@ -403,14 +419,14 @@ function backspace(){
 
   update();
 }
+
 /* ===== KEYBOARD BACKSPACE ===== */
 document.addEventListener("keydown", e => {
   if (e.code === "Backspace") {
-    e.preventDefault(); // stop browser navigation
+    e.preventDefault();
     backspace();
   }
 });
-
 
 /* ===== CLEAR ===== */
 function clearAll(){
@@ -420,42 +436,19 @@ function clearAll(){
   update();
 }
 
-/* ===== BUTTON INPUT ===== */
+/* ===== BUTTON INPUT (TOUCH / MOUSE) ===== */
 let start=0;
 morseBtn.onmousedown=morseBtn.ontouchstart=()=>start=Date.now();
 morseBtn.onmouseup=morseBtn.ontouchend=()=>{
   addSymbol(Date.now()-start<300?".":"-");
 };
 
-/* ===== EYE BLINK INPUT ===== */
-const video=document.getElementById("cam");
-navigator.mediaDevices.getUserMedia({video:true}).then(s=>video.srcObject=s);
-
-function ear(lm,a,b,c,d){
-  return Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y) /
-         Math.hypot(lm[c].x-lm[d].x,lm[c].y-lm[d].y);
-}
-
-let blink=null;
-const fm=new FaceMesh({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${f}`});
-fm.setOptions({maxNumFaces:1,refineLandmarks:true});
-fm.onResults(r=>{
-  if(!r.multiFaceLandmarks) return;
-  const lm=r.multiFaceLandmarks[0];
-  const e=(ear(lm,159,145,33,133)+ear(lm,386,374,362,263))/2;
-  if(e<0.2&&!blink) blink=Date.now();
-  if(e>0.2&&blink){
-    addSymbol(Date.now()-blink<300?".":"-");
-    blink=null;
-  }
-});
-new Camera(video,{onFrame:()=>fm.send({image:video})}).start();
 /* ===== SPACEBAR INPUT ===== */
 let spaceStart = 0;
 
 document.addEventListener("keydown", e => {
-  if (e.code === "Space" && !spaceStart) {
-    e.preventDefault();       // stops page scrolling
+  if (e.code === "Space" && !spaceStart && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+    e.preventDefault();
     spaceStart = Date.now();
   }
 });
@@ -465,13 +458,33 @@ document.addEventListener("keyup", e => {
     e.preventDefault();
     const duration = Date.now() - spaceStart;
     spaceStart = 0;
-
-    // Same logic as button / blink
     addSymbol(duration < 300 ? "." : "-");
   }
 });
 
-</script>
+/* ===== SPEAK AND SAVE TO DBMS ===== */
+async function speakAndSaveDb() {
+  const text = (result + (current ? (map[current] || "") : "")).trim();
+  if (!text) return;
+  speak(text);
 
+  try {
+    const res = await apiRequest('/messages', {
+      method: 'POST',
+      body: JSON.stringify({
+        message_text: text,
+        method: 'tap'
+      })
+    });
+    if (res.emergency_alert_triggered) {
+      showToast('🚨 Emergency Alert Logged in Database Trigger!', false);
+    } else {
+      showToast(`Logged to History: "${text}"`);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+</script>
 </body>
 </html>

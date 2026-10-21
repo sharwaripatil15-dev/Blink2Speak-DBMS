@@ -1,0 +1,200 @@
+const http = require('http');
+
+function request(path, options = {}) {
+  return new Promise((resolve, reject) => {
+    const postData = options.body ? JSON.stringify(options.body) : null;
+    const reqOptions = {
+      hostname: 'localhost',
+      port: 3000,
+      path: '/api' + path,
+      method: options.method || 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    };
+
+    if (postData) {
+      reqOptions.headers['Content-Length'] = Buffer.byteLength(postData);
+    }
+
+    const req = http.request(reqOptions, (res) => {
+      let body = '';
+      res.on('data', chunk => body += chunk);
+      res.on('end', () => {
+        try {
+          resolve({ status: res.statusCode, body: JSON.parse(body) });
+        } catch (e) {
+          resolve({ status: res.statusCode, raw: body });
+        }
+      });
+    });
+
+    req.on('error', reject);
+    if (postData) req.write(postData);
+    req.end();
+  });
+}
+
+async function runTests() {
+  console.log('=== STARTING BLINK2SPEAK AUDIT & RBAC VERIFICATION ===\n');
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition, message) {
+    if (condition) {
+      console.log(`  ✅ PASS: ${message}`);
+      passed++;
+    } else {
+      console.error(`  ❌ FAIL: ${message}`);
+      failed++;
+    }
+  }
+
+  try {
+    // 1. Logins for all 4 roles
+    console.log('[TEST 1] Logging in as all 4 roles...');
+    const patientLogin = await request('/auth/login', { method: 'POST', body: { username: 'patient_ramesh', password: 'password123' } });
+    assert(patientLogin.status === 200 && patientLogin.body.user.role === 'Patient', 'Patient Login (patient_ramesh)');
+
+    const caregiverLogin = await request('/auth/login', { method: 'POST', body: { username: 'care_priya', password: 'password123' } });
+    assert(caregiverLogin.status === 200 && caregiverLogin.body.user.role === 'Caregiver', 'Caregiver Login (care_priya)');
+
+    const doctorLogin = await request('/auth/login', { method: 'POST', body: { username: 'dr_arun', password: 'password123' } });
+    assert(doctorLogin.status === 200 && doctorLogin.body.user.role === 'Doctor', 'Doctor Login (dr_arun)');
+
+    const adminLogin = await request('/auth/login', { method: 'POST', body: { username: 'admin', password: 'password123' } });
+    assert(adminLogin.status === 200 && adminLogin.body.user.role === 'Admin', 'Admin Login (admin)');
+
+    const patientToken = patientLogin.body.token;
+    const caregiverToken = caregiverLogin.body.token;
+    const doctorToken = doctorLogin.body.token;
+    const adminToken = adminLogin.body.token;
+
+    // 2. Communication tools lockout: Doctors, Caregivers, Admins CANNOT send messages or start sessions
+    console.log('\n[TEST 2] Verifying non-patient communication lockout (403 Forbidden)...');
+    const doctorMsg = await request('/messages', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${doctorToken}` },
+      body: { message_text: 'Doctor trying to send message' }
+    });
+    assert(doctorMsg.status === 403, 'Doctor POST /messages returns 403 Forbidden');
+
+    const caregiverMsg = await request('/messages', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${caregiverToken}` },
+      body: { message_text: 'Caregiver trying to send message' }
+    });
+    assert(caregiverMsg.status === 403, 'Caregiver POST /messages returns 403 Forbidden');
+
+    const doctorSession = await request('/sessions/start', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${doctorToken}` },
+      body: { patient_id: 1 }
+    });
+    assert(doctorSession.status === 403, 'Doctor POST /sessions/start returns 403 Forbidden');
+
+    // 3. Patient can send message and start session
+    console.log('\n[TEST 3] Verifying Patient communication...');
+    const patientStart = await request('/sessions/start', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { patient_id: 1 }
+    });
+    assert(patientStart.status === 201 && patientStart.body.success, 'Patient can start session (201 Created)');
+
+    const patientMsg = await request('/messages', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { message_text: 'I NEED IMMEDIATE WATER', method: 'tap' }
+    });
+    assert(patientMsg.status === 201 && patientMsg.body.success, 'Patient can send message (201 Created)');
+
+    // 4. Patient cannot access admin or analytics endpoints
+    console.log('\n[TEST 4] Verifying Patient cannot access doctor/analytics/admin...');
+    const patientToAdmin = await request('/admin/users', {
+      headers: { Authorization: `Bearer ${patientToken}` }
+    });
+    assert(patientToAdmin.status === 403, 'Patient GET /admin/users returns 403 Forbidden');
+
+    const patientToAnalytics = await request('/analytics/dashboard', {
+      headers: { Authorization: `Bearer ${patientToken}` }
+    });
+    assert(patientToAnalytics.status === 403, 'Patient GET /analytics/dashboard returns 403 Forbidden');
+
+    const patientToDoctors = await request('/doctors/patients', {
+      headers: { Authorization: `Bearer ${patientToken}` }
+    });
+    assert(patientToDoctors.status === 403, 'Patient GET /doctors/patients returns 403 Forbidden');
+
+    // 5. Doctor can access hospital patients and clinical reports
+    console.log('\n[TEST 5] Verifying Doctor hospital ward & clinical report access...');
+    const docPatients = await request('/doctors/patients', {
+      headers: { Authorization: `Bearer ${doctorToken}` }
+    });
+    assert(docPatients.status === 200 && docPatients.body.count > 0, 'Doctor GET /doctors/patients returns hospital ward roster');
+
+    const docReport = await request('/doctors/report/1', {
+      headers: { Authorization: `Bearer ${doctorToken}` }
+    });
+    assert(docReport.status === 200 && docReport.body.report.patient.name === 'Ramesh Sharma', 'Doctor GET /doctors/report/1 returns GetPatientReport stored procedure data');
+
+    const docClinicalUpdate = await request('/patients/1/clinical', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${doctorToken}` },
+      body: {
+        condition_desc: 'Amyotrophic Lateral Sclerosis (ALS) Stage 3',
+        severity_level: 'Critical',
+        clinical_notes: 'Automated test: Blink latency stable at 410ms. Prescribe nocturnal BiPAP check.'
+      }
+    });
+    assert(docClinicalUpdate.status === 200 && docClinicalUpdate.body.success, 'Doctor PUT /patients/1/clinical updates assessment and triggers audit');
+
+    // 6. Caregiver alert monitoring and stored procedure Acknowledge / Resolve
+    console.log('\n[TEST 6] Verifying Caregiver alerts & procedures...');
+    const cgAlerts = await request('/alerts?status=pending', {
+      headers: { Authorization: `Bearer ${caregiverToken}` }
+    });
+    assert(cgAlerts.status === 200, 'Caregiver GET /alerts returns scoped patient alerts');
+
+    const cgAck = await request('/alerts/1/acknowledge', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${caregiverToken}` },
+      body: { caregiver_id: 1 }
+    });
+    assert(cgAck.status === 200 && cgAck.body.success, 'Caregiver POST /alerts/1/acknowledge calls AcknowledgeAlert stored procedure');
+
+    const cgResolve = await request('/alerts/1/resolve', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${caregiverToken}` }
+    });
+    assert(cgResolve.status === 200 && cgResolve.body.success, 'Caregiver POST /alerts/1/resolve marks alert resolved');
+
+    // 7. Admin user management and status toggle
+    console.log('\n[TEST 7] Verifying Admin management...');
+    const adminUsers = await request('/admin/users', {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert(adminUsers.status === 200 && adminUsers.body.data.length > 0, 'Admin GET /admin/users returns full account directory');
+
+    const adminStats = await request('/admin/system-stats', {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert(adminStats.status === 200 && adminStats.body.data.total_users > 0, 'Admin GET /admin/system-stats returns DBMS health stats');
+
+    console.log(`\n========================================`);
+    console.log(`TEST SUMMARY: ${passed} Passed, ${failed} Failed`);
+    console.log(`========================================\n`);
+
+    if (failed === 0) {
+      process.exit(0);
+    } else {
+      process.exit(1);
+    }
+  } catch (err) {
+    console.error('Fatal test error:', err);
+    process.exit(1);
+  }
+}
+
+runTests();
