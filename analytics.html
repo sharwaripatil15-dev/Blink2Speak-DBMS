@@ -6,26 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
-      --bg: #f4f5f7;
-      --bg-soft: #ffffff;
-      --sidebar-bg: #f9fafb;
-      --accent: #8ccf23;
-      --text-main: #111827;
-      --text-muted: #6b7280;
-      --border-subtle: #e5e7eb;
-      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --bg: #f7f4ef;
+      --bg-soft: #fffdf9;
+      --sidebar-bg: #f2ede4;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --border-subtle: #e5dfd3;
+      --shadow-soft: 0 18px 40px rgba(28, 25, 23, 0.08);
       --radius-lg: 20px;
       --radius-md: 12px;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     body.dark {
-      --bg: #020617;
-      --bg-soft: #030712;
-      --sidebar-bg: #030712;
-      --text-main: #f9fafb;
-      --text-muted: #9ca3af;
-      --border-subtle: #1f2937;
-      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.65);
+      --bg: #111317;
+      --bg-soft: #181b21;
+      --sidebar-bg: #14171c;
+      --accent-dark: #fbbf24;
+      --text-main: #f5f2eb;
+      --text-muted: #a8a29e;
+      --border-subtle: #2b303a;
+      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.55);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -52,9 +54,9 @@
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
       width: 36px; height: 36px; border-radius: 12px;
-      background: linear-gradient(135deg, #a3e635, #4ade80);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; color: #022c22;
+      font-weight: 700; color: #1c1917;
     }
     .nav { display: flex; flex-direction: column; gap: 6px; }
     .nav-link {
@@ -63,7 +65,7 @@
       font-size: 14px; color: var(--text-muted);
       text-decoration: none; cursor: pointer;
     }
-    .nav-link.active { background: var(--accent); color: #022c22; font-weight: 600; }
+    .nav-link.active { background: var(--accent); color: #1c1917; font-weight: 600; }
     .nav-link:hover:not(.active) { background: rgba(148, 163, 184, 0.15); }
     main { display: flex; flex-direction: column; background: var(--bg-soft); width: 100%; }
     .topbar {
@@ -86,7 +88,7 @@
       border-radius: var(--radius-md);
       padding: 20px;
     }
-    .kpi-val { font-size: 28px; font-weight: 700; color: var(--accent-dark, #64a411); margin-top: 6px; }
+    .kpi-val { font-size: 28px; font-weight: 700; color: var(--accent-dark, #b45309); margin-top: 6px; }
     .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
 
     /* Tables & Cards */
@@ -103,10 +105,10 @@
     }
     .section-title { font-size: 16px; font-weight: 600; }
     .dbms-badge {
-      font-size: 11px; background: rgba(140, 207, 35, 0.15); color: #47630b;
+      font-size: 11px; background: rgba(217, 119, 6, 0.14); color: #92400e;
       padding: 3px 8px; border-radius: 999px; font-weight: 600;
     }
-    body.dark .dbms-badge { color: #a3e635; }
+    body.dark .dbms-badge { color: #fcd34d; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
     td { padding: 12px; border-bottom: 1px solid var(--border-subtle); }
@@ -173,12 +175,30 @@
               <option value="2">Patient #2: Anita Desai (Bulbar Onset)</option>
               <option value="3">Patient #3: Vijay Kumar (Locked-in Syndrome)</option>
             </select>
-            <button id="fetchReportBtn" style="padding:8px 16px; border-radius:8px; background:var(--accent); color:#022c22; font-weight:600; border:none; cursor:pointer;">
+            <button id="fetchReportBtn" style="padding:8px 16px; border-radius:8px; background:var(--accent); color:#1c1917; font-weight:600; border:none; cursor:pointer;">
               Execute GetPatientReport ➜
             </button>
           </div>
           <div id="reportContainer" style="background:var(--bg-soft); padding:14px; border-radius:8px; font-size:13px; display:none;">
             <!-- Rendered snapshot -->
+          </div>
+        </div>
+
+        <!-- Longitudinal Visual Progression Charts -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; margin-bottom:24px;">
+          <div class="analytics-section" style="margin-bottom:0;">
+            <div class="section-header">
+              <div class="section-title">📈 Session Accuracy Trend</div>
+              <span class="dbms-badge">Longitudinal SVG</span>
+            </div>
+            <div id="accuracyChartContainer" style="min-height:170px;">Loading chart...</div>
+          </div>
+          <div class="analytics-section" style="margin-bottom:0;">
+            <div class="section-header">
+              <div class="section-title">📊 Daily Communication Volume</div>
+              <span class="dbms-badge">7-Day Activity</span>
+            </div>
+            <div id="dailyChartContainer" style="min-height:170px;">Loading chart...</div>
           </div>
         </div>
 
@@ -272,6 +292,10 @@
         document.getElementById('kpiAlerts').textContent = data.kpi.pending_alerts || 0;
         document.getElementById('kpiAccuracy').textContent = (data.kpi.avg_accuracy || 88.5) + '%';
 
+        // Render SVG Charts
+        renderAccuracyChart(data.accuracyTrend || []);
+        renderDailyVolumeChart(data.dailyFrequency || []);
+
         // Ranked Messages
         const rankedBody = document.getElementById('rankedTable');
         rankedBody.innerHTML = '';
@@ -281,7 +305,7 @@
             <td><strong>${r.patient_name}</strong></td>
             <td>"${r.message_text}"</td>
             <td><span style="font-weight:600;">${r.usage_count} times</span></td>
-            <td><span style="background:var(--accent); color:#022c22; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">#${r.rank_in_patient}</span></td>
+            <td><span style="background:var(--accent); color:#1c1917; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">#${r.rank_in_patient}</span></td>
           `;
           rankedBody.appendChild(tr);
         });
@@ -336,7 +360,7 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
             <div>
               <h4 style="margin-bottom:6px;">📋 Demographics</h4>
-              <p><strong>Name:</strong> ${r.patient.patient_name} (${r.patient.age}y, ${r.patient.gender})</p>
+              <p><strong>Name:</strong> ${r.patient.patient_name || r.patient.name} (${r.patient.age}y, ${r.patient.gender})</p>
               <p><strong>Diagnosis:</strong> ${r.patient.condition_desc}</p>
               <p><strong>Severity:</strong> ${r.patient.severity_level}</p>
               <p><strong>Hospital:</strong> ${r.patient.hospital_name}</p>
@@ -346,7 +370,7 @@
               <p><strong>Total Sessions:</strong> ${r.stats.total_sessions || 0}</p>
               <p><strong>Total Messages:</strong> ${r.stats.total_messages_sent || 0}</p>
               <p><strong>Total Blinks:</strong> ${r.stats.total_blinks_detected || 0}</p>
-              <p><strong>Avg Accuracy:</strong> ${r.stats.overall_avg_accuracy || 90}%</p>
+              <p><strong>Avg Accuracy:</strong> ${r.stats.overall_avg_accuracy || r.stats.avg_accuracy || 90}%</p>
               <p><strong>Hardware Device:</strong> ${r.stats.active_camera || 'Logitech HD'}</p>
             </div>
           </div>
@@ -355,6 +379,57 @@
         container.innerHTML = `<span style="color:#ef4444;">Error: ${err.message}</span>`;
       }
     });
+
+    function renderAccuracyChart(series) {
+      const box = document.getElementById('accuracyChartContainer');
+      if (!series.length) { box.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No session data yet.</p>'; return; }
+      const w = 420, h = 160, pad = 26;
+      const pts = series.map((s, i) => {
+        const x = pad + (i * (w - pad * 2)) / Math.max(1, series.length - 1);
+        const val = Math.max(50, Math.min(100, Number(s.accuracy) || 85));
+        const y = h - pad - ((val - 50) / 50) * (h - pad * 2);
+        return { x, y, val, label: s.session_time || `S${i+1}` };
+      });
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:165px; overflow:visible;">
+          <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--border-subtle)" />
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" stroke="var(--border-subtle)" />
+          <polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+          ${pts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--accent)" stroke="var(--bg-soft)" stroke-width="1.5"></circle>
+            <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-main)">${p.val}%</text>
+            <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="9" fill="var(--text-muted)">${String(p.label).slice(0, 8)}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function renderDailyVolumeChart(days) {
+      const box = document.getElementById('dailyChartContainer');
+      if (!days.length) { box.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No communication history yet.</p>'; return; }
+      const ordered = [...days].reverse();
+      const w = 420, h = 160, pad = 26;
+      const maxVal = Math.max(5, ...ordered.map(d => Number(d.total_messages) || 0));
+      const barW = Math.min(34, (w - pad * 2) / Math.max(1, ordered.length) - 8);
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:165px; overflow:visible;">
+          <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--border-subtle)" />
+          ${ordered.map((d, i) => {
+            const val = Number(d.total_messages) || 0;
+            const barH = (val / maxVal) * (h - pad * 2);
+            const x = pad + 8 + i * ((w - pad * 2) / ordered.length);
+            const y = h - pad - barH;
+            const lbl = String(d.comm_date || '').slice(5, 10);
+            return `
+              <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="var(--accent)" opacity="0.88"></rect>
+              <text x="${x + barW/2}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-main)">${val}</text>
+              <text x="${x + barW/2}" y="${h - 8}" text-anchor="middle" font-size="9" fill="var(--text-muted)">${lbl}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
 
     loadAnalytics();
   </script>

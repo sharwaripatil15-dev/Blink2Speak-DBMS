@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const realtime = require('../realtime');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
 // POST /api/messages - Log a spoken or decoded message into Message_History
@@ -38,6 +39,26 @@ router.post('/', authenticateToken, authorizeRoles('Patient'), async (req, res) 
     `, [newHistoryId]);
 
     const hasAlert = triggeredAlerts.length > 0;
+
+    realtime.broadcastEvent('message_sent', {
+      history_id: newHistoryId,
+      patient_id: Number(patientId),
+      message_text: message_text.trim(),
+      method: messageMethod,
+      timestamp: new Date().toISOString()
+    });
+
+    if (hasAlert) {
+      realtime.broadcastEvent('alert_created', {
+        alert_id: triggeredAlerts[0].alert_id,
+        patient_id: Number(patientId),
+        patient_name: req.user.name || req.user.username || 'Patient',
+        message_text: message_text.trim(),
+        severity: triggeredAlerts[0].severity || 'Critical',
+        status: triggeredAlerts[0].status || 'pending',
+        raised_at: new Date().toISOString()
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -238,6 +259,62 @@ router.delete('/saved/:id', authenticateToken, authorizeRoles('Patient', 'Caregi
     const msgId = req.params.id;
     await db.query('DELETE FROM Saved_Message WHERE msg_id = ?', [msgId]);
     res.json({ success: true, message: 'Saved phrase removed. Audit log captured deletion.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/messages/suggestions - Personalized frequent words & phrases for predictive typing
+router.get('/suggestions', authenticateToken, async (req, res) => {
+  try {
+    let patientId = req.query.patient_id || (req.user ? req.user.patient_id : null);
+    if (!patientId && req.user && req.user.role === 'Patient') {
+      const p = await db.query('SELECT patient_id FROM Patient WHERE user_id = ?', [req.user.user_id]);
+      if (p.length > 0) patientId = p[0].patient_id;
+    }
+
+    const history = await db.query(
+      'SELECT patient_id, message_text FROM Message_History WHERE patient_id = ? ORDER BY timestamp DESC LIMIT 50',
+      [patientId || 0]
+    );
+    const saved = await db.query(
+      'SELECT text FROM Saved_Message WHERE patient_id IS NULL OR patient_id = ? LIMIT 30',
+      [patientId || 0]
+    );
+
+    const phraseFreq = new Map();
+    const wordFreq = new Map();
+
+    (history || []).forEach(row => {
+      if (patientId && row.patient_id && Number(row.patient_id) !== Number(patientId)) return;
+      const txt = String(row.message_text || '').trim();
+      if (!txt) return;
+      phraseFreq.set(txt, (phraseFreq.get(txt) || 0) + 2);
+      txt.toUpperCase().split(/[^A-Z0-9']+/).forEach(w => {
+        if (w.length >= 2) wordFreq.set(w, (wordFreq.get(w) || 0) + 2);
+      });
+    });
+
+    (saved || []).forEach(row => {
+      const txt = String(row.text || '').trim();
+      if (!txt) return;
+      phraseFreq.set(txt, (phraseFreq.get(txt) || 0) + 1);
+      txt.toUpperCase().split(/[^A-Z0-9']+/).forEach(w => {
+        if (w.length >= 2) wordFreq.set(w, (wordFreq.get(w) || 0) + 1);
+      });
+    });
+
+    const topPhrases = [...phraseFreq.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(e => e[0]);
+
+    const topWords = [...wordFreq.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 30)
+      .map(e => e[0]);
+
+    res.json({ success: true, phrases: topPhrases, words: topWords });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -8,28 +8,39 @@
 <style>
 /* ================= THEME ================= */
 :root{
-  --bg:#f3f4f6;
-  --panel:#ffffff;
-  --panel-soft:#f9fafb;
-  --text:#020617;
-  --muted:#4b5563;
-  --border:#e5e7eb;
-  --accent:#9cff4f;
-  --accent-soft:rgba(156,255,79,.18);
-  --shadow:0 14px 30px rgba(15,23,42,.16);
+  --bg:#f7f4ef;
+  --panel:#fffdf9;
+  --panel-soft:#f2ede4;
+  --sidebar-bg:#f2ede4;
+  --text:#1c1917;
+  --text-main:#1c1917;
+  --muted:#57534e;
+  --text-muted:#57534e;
+  --border:#e5dfd3;
+  --border-subtle:#e5dfd3;
+  --accent:#d97706;
+  --accent-dark:#b45309;
+  --accent-soft:rgba(217,119,6,.16);
+  --shadow:0 14px 30px rgba(28,25,23,.10);
   --radius-lg:18px;
   --radius-md:12px;
   --radius-pill:999px;
+  --transition-fast:0.25s ease;
   --font:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 
 body.dark{
-  --bg:#020617;
-  --panel:#000106;
-  --panel-soft:#030712;
-  --text:#f9fafb;
-  --muted:#9ca3af;
-  --border:#111827;
+  --bg:#111317;
+  --panel:#181b21;
+  --panel-soft:#14171c;
+  --sidebar-bg:#14171c;
+  --text:#f5f2eb;
+  --text-main:#f5f2eb;
+  --muted:#a8a29e;
+  --text-muted:#a8a29e;
+  --border:#2b303a;
+  --border-subtle:#2b303a;
+  --accent:#f59e0b;
 }
 
 /* ================= BASE ================= */
@@ -71,13 +82,13 @@ body{
       width: 36px;
       height: 36px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #a3e635, #4ade80);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      color: #022c22;
-      box-shadow: 0 12px 26px rgba(132, 204, 22, 0.6);
+      color: #1c1917;
+      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.38);
     }
 
     .brand-text-main {
@@ -123,11 +134,11 @@ body{
       width: 26px;
       height: 26px;
       border-radius: 999px;
-      background: #e5f6bf;
+      background: #fef3c7;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #47630b;
+      color: #92400e;
       font-size: 13px;
     }
 
@@ -142,19 +153,19 @@ body{
     }
 
     .nav-link.active {
-      background: #8ccf23;
-      color: #f9fafb;
+      background: #d97706;
+      color: #1c1917;
       font-weight: 600;
     }
 
     .nav-link.active .nav-link-icon {
-      background: #f9fafb;
-      color: #8ccf23;
+      background: #fffdf9;
+      color: #b45309;
     }
 
     body.dark .nav-link.active {
-      background: #8ccf23;
-      color: #022c22;
+      background: #f59e0b;
+      color: #1c1917;
     }
 
 /* ================= MAIN ================= */
@@ -245,7 +256,7 @@ body{
 }
 .morse-card:hover{
   transform:translateY(-4px);
-  box-shadow:0 24px 50px rgba(132,204,22,.35);
+  box-shadow:0 24px 50px rgba(217,119,6,.28);
 }
 
 .letter{font-size:26px;font-weight:700}
@@ -300,7 +311,8 @@ body{
   padding:10px 22px;
   border-radius:var(--radius-pill);
   border:none;
-  background:linear-gradient(135deg,#b7ff6d,#84cc16);
+  background:linear-gradient(135deg,#fbbf24,#d97706);
+  color:#1c1917;
   font-weight:600;
   cursor:pointer;
 }
@@ -315,14 +327,17 @@ body{
 .progress-bar{
   height:14px;
   border-radius:10px;
-  background:#d1d5db;
+  background:#e5dfd3;
   overflow:hidden;
   margin-top:8px;
+}
+body.dark .progress-bar{
+  background:#2b303a;
 }
 .progress-fill{
   height:100%;
   width:0%;
-  background:linear-gradient(135deg,#a3e635,#4ade80);
+  background:linear-gradient(135deg,#fbbf24,#d97706);
 }
 /* ===== SIDEBAR TOGGLE (ADDED) ===== */
 .shell.hide-menu{
@@ -341,13 +356,13 @@ body{
 
 /* Stronger dark background separation */
 body.dark{
-  background:#020617;
+  background:#111317;
 }
 
 /* Sidebar clearly visible */
 body.dark aside{
-  background:#020617;
-  border-right:1px solid #1f2933;
+  background:#14171c;
+  border-right:1px solid #2b303a;
 }
 
 /* Main content card contrast */
@@ -357,25 +372,25 @@ body.dark .main{
 
 /* Top bar visibility */
 body.dark .top{
-  background:#030712;
-  border:1px solid #1f2937;
+  background:#181b21;
+  border:1px solid #2b303a;
 }
 
 /* ===== MODERN BUTTONS ===== */
 .theme-btn{
-  color:#e5e7eb;
-  background:#111827;
-  border:1px solid #1f2937;
+  color:#f5f2eb;
+  background:#1f242c;
+  border:1px solid #2b303a;
   font-weight:600;
 }
 .theme-btn:hover{
-  background:#1f2937;
+  background:#2b303a;
 }
 
 /* Menu button highlighted */
 #menuBtn{
-  background:linear-gradient(135deg,#b7ff6d,#84cc16);
-  color:#022c22;
+  background:linear-gradient(135deg,#fbbf24,#d97706);
+  color:#1c1917;
   border:none;
   font-size:18px;
   font-weight:700;
@@ -386,19 +401,19 @@ body.dark .top{
 
 /* Tabs contrast */
 body.dark .tabs button{
-  background:#020617;
-  color:#e5e7eb;
-  border:1px solid #1f2937;
+  background:#181b21;
+  color:#f5f2eb;
+  border:1px solid #2b303a;
 }
 body.dark .tabs button.active{
-  background:#84cc16;
-  color:#022c22;
+  background:#f59e0b;
+  color:#1c1917;
 }
 
 /* Cards visibility */
 body.dark .morse-card{
-  background:#020617;
-  border:1px solid #1f2937;
+  background:#181b21;
+  border:1px solid #2b303a;
 }
 
 </style>
@@ -631,6 +646,7 @@ function toggleMenu(){
 <script>
   checkPageAccess(['Patient', 'Caregiver', 'Doctor', 'Admin']);
 </script>
+<script src="patient-assist.js"></script>
 </body>
 </html>
 

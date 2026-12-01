@@ -6,14 +6,15 @@
   <title>Blink2Speak - Patient Communication Hub</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --bg-soft: #f1f5f9;
-      --sidebar-bg: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --accent: #8ccf23;
-      --accent-soft: rgba(140, 207, 35, 0.15);
-      --border-subtle: #e2e8f0;
+      --bg: #f7f4ef;
+      --bg-soft: #f2ede4;
+      --sidebar-bg: #fffdf9;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --accent-soft: rgba(217, 119, 6, 0.14);
+      --border-subtle: #e5dfd3;
       --danger: #ef4444;
       --warning: #f59e0b;
       --success: #10b981;
@@ -21,12 +22,12 @@
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     body.dark {
-      --bg: #020617;
-      --bg-soft: #030712;
-      --sidebar-bg: #030712;
-      --text-main: #f9fafb;
-      --text-muted: #9ca3af;
-      --border-subtle: #1f2937;
+      --bg: #111317;
+      --bg-soft: #14171c;
+      --sidebar-bg: #181b21;
+      --text-main: #f5f2eb;
+      --text-muted: #a8a29e;
+      --border-subtle: #2b303a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -53,9 +54,9 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
       width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, #a3e635, #4ade80);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 700; color: #022c22;
+      font-size: 20px; font-weight: 700; color: #1c1917;
     }
     .nav { display: flex; flex-direction: column; gap: 6px; }
     .nav-link {
@@ -64,7 +65,7 @@
       font-size: 14px; color: var(--text-muted);
       text-decoration: none; cursor: pointer; transition: all 0.2s;
     }
-    .nav-link.active { background: var(--accent); color: #022c22; font-weight: 600; }
+    .nav-link.active { background: var(--accent); color: #1c1917; font-weight: 600; }
     .nav-link:hover:not(.active) { background: rgba(148, 163, 184, 0.12); color: var(--text-main); }
     main { display: flex; flex-direction: column; background: var(--bg-soft); width: 100%; overflow-y: auto; }
     .topbar {
@@ -84,8 +85,8 @@
     
     /* Welcome banner */
     .patient-header {
-      background: linear-gradient(135deg, rgba(140, 207, 35, 0.15), rgba(74, 222, 128, 0.1));
-      border: 1px solid rgba(140, 207, 35, 0.3);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.14), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(217, 119, 6, 0.3);
       border-radius: var(--radius-md);
       padding: 24px;
       margin-bottom: 28px;
@@ -190,7 +191,7 @@
       display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
     }
     .badge-morse { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
-    .badge-predefined { background: rgba(140, 207, 35, 0.2); color: #4d7c0f; }
+    .badge-predefined { background: rgba(217, 119, 6, 0.18); color: #92400e; }
     .badge-tap { background: rgba(168, 85, 247, 0.15); color: #9333ea; }
     .badge-alert { background: rgba(239, 68, 68, 0.2); color: #dc2626; }
   </style>
@@ -225,13 +226,28 @@
             <h1 id="welcomeHeading">Welcome, Patient</h1>
             <p id="patientSub">Use your camera, screen tap, or quick alerts to express your needs instantly.</p>
           </div>
-          <div style="display:flex; gap:10px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="autoScanToggleBtn" onclick="toggleAutoScan()" style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 600; color: inherit;">
+              🔄 Auto-Scan: OFF
+            </button>
             <a href="asepsettingin.html" style="text-decoration:none;">
               <button style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 500; color: inherit;">
-                ⚙️ Calibrate Sensitivity
+                ⚙️ Calibrate & Accessibility
               </button>
             </a>
           </div>
+        </div>
+
+        <!-- Two-Way Caregiver Confirmation & Reply Banner -->
+        <div id="caregiverReplyBanner" style="display:none; background:rgba(16,185,129,0.12); border:2px solid var(--success); border-radius:14px; padding:16px 20px; margin-bottom:24px; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--success); letter-spacing:0.04em;">💬 Caregiver Response</div>
+            <div id="caregiverReplyText" style="font-size:17px; font-weight:700; margin-top:4px;"></div>
+            <div id="caregiverReplyMeta" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
+          </div>
+          <button onclick="document.getElementById('caregiverReplyBanner').style.display='none'" style="padding:8px 14px; border-radius:10px; border:1px solid var(--border-subtle); background:var(--sidebar-bg); color:inherit; cursor:pointer; font-weight:600;">
+            Dismiss
+          </button>
         </div>
 
         <!-- Section 1: Instant Emergency Buttons -->
@@ -367,30 +383,70 @@
       }
     }
 
-    // Speak text using Web Speech API
+    // Speak text using Web Speech API (honors preferred language)
     function speakText(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = typeof getPreferredSpeechLang === 'function' ? getPreferredSpeechLang() : 'en-IN';
         utter.rate = 0.9;
         window.speechSynthesis.speak(utter);
       }
     }
 
-    // Send Quick Alert Button Handler
+    // Play gentle chime on caregiver reply
+    function playReplyChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+        });
+      } catch {}
+    }
+
+    function showCaregiverReply(reply, speak = true) {
+      const banner = document.getElementById('caregiverReplyBanner');
+      const textEl = document.getElementById('caregiverReplyText');
+      const metaEl = document.getElementById('caregiverReplyMeta');
+      if (!banner || !textEl || !reply) return;
+
+      textEl.textContent = `"${reply.message}"`;
+      metaEl.textContent = `From ${reply.sender_name || 'Caregiver'} (${reply.sender_role || 'Caregiver'}) • ${new Date(reply.created_at || Date.now()).toLocaleTimeString()}`;
+      banner.style.display = 'flex';
+      if (speak) {
+        playReplyChime();
+        speakText(reply.message);
+      }
+    }
+
+    async function loadCaregiverStatus() {
+      try {
+        const res = await apiRequest('/alerts/my-status');
+        if (res.replies && res.replies.length > 0) {
+          showCaregiverReply(res.replies[0], false);
+        }
+      } catch {}
+    }
+
+    // Send Quick Alert Button Handler (with offline queue support)
     async function sendQuickAlert(text, severity) {
       try {
         speakText(text);
-        const res = await apiRequest('/messages', {
-          method: 'POST',
-          body: JSON.stringify({
-            message_text: text,
-            method: 'predefined',
-            delivered_to: 'Caregiver Alert Monitor'
-          })
+        const res = await sendMessageWithOfflineSupport({
+          message_text: text,
+          method: 'predefined',
+          delivered_to: 'Caregiver Alert Monitor'
         });
 
-        if (res.success) {
+        if (res.success && !res.offlineQueued) {
           showToast(`Dispatched: "${text}"`);
           loadRecentHistory();
         }
@@ -399,7 +455,82 @@
       }
     }
 
+    // Hands-Free Auto-Scanning Mode (cycles through Quick Alerts + Mode Cards)
+    let autoScanActive = false;
+    let autoScanTimer = null;
+    let scanIndex = 0;
+
+    function getScanTargets() {
+      return [...document.querySelectorAll('.emerg-btn, .mode-card')];
+    }
+
+    function highlightScanTarget(idx) {
+      const targets = getScanTargets();
+      targets.forEach(el => el.classList.remove('b2s-scan-active'));
+      if (targets.length === 0) return;
+      const current = targets[idx % targets.length];
+      current.classList.add('b2s-scan-active');
+      current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function triggerActiveScanTarget() {
+      if (!autoScanActive) return;
+      const targets = getScanTargets();
+      if (!targets.length) return;
+      const current = targets[scanIndex % targets.length];
+      current.click();
+    }
+
+    function toggleAutoScan() {
+      autoScanActive = !autoScanActive;
+      const btn = document.getElementById('autoScanToggleBtn');
+      if (autoScanActive) {
+        btn.textContent = '🔄 Auto-Scan: ON (Space/Enter to select)';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = '#1c1917';
+        scanIndex = 0;
+        highlightScanTarget(scanIndex);
+        autoScanTimer = setInterval(() => {
+          const targets = getScanTargets();
+          if (!targets.length) return;
+          scanIndex = (scanIndex + 1) % targets.length;
+          highlightScanTarget(scanIndex);
+        }, 1800);
+        showToast('Hands-free Auto-Scan enabled. Press Spacebar or Enter when your choice is highlighted.');
+      } else {
+        btn.textContent = '🔄 Auto-Scan: OFF';
+        btn.style.background = 'var(--sidebar-bg)';
+        btn.style.color = 'inherit';
+        clearInterval(autoScanTimer);
+        getScanTargets().forEach(el => el.classList.remove('b2s-scan-active'));
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!autoScanActive) return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        triggerActiveScanTarget();
+      }
+    });
+
+    // Real-time two-way caregiver confirmation & replies
+    subscribeRealtimeEvents({
+      caregiver_reply: (reply) => {
+        showCaregiverReply(reply, true);
+        loadRecentHistory();
+      },
+      alert_updated: (evt) => {
+        loadRecentHistory();
+        if (evt && evt.status === 'resolved') {
+          showToast(`Alert #${evt.alert_id} marked as resolved by ${evt.caregiver_name || 'Caregiver'}.`);
+        }
+      }
+    });
+
     loadRecentHistory();
+    loadCaregiverStatus();
   </script>
+  <script src="patient-assist.js"></script>
 </body>
 </html>

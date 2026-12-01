@@ -7,14 +7,15 @@
 
   <style>
     :root {
-      --bg: #f4f5f7;
-      --bg-soft: #ffffff;
-      --sidebar-bg: #f9fafb;
-      --accent: #8ccf23;
-      --text-main: #111827;
-      --text-muted: #6b7280;
-      --border-subtle: #e5e7eb;
-      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --bg: #f7f4ef;
+      --bg-soft: #fffdf9;
+      --sidebar-bg: #f2ede4;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --border-subtle: #e5dfd3;
+      --shadow-soft: 0 18px 40px rgba(28, 25, 23, 0.08);
       --radius-lg: 22px;
       --radius-full: 999px;
       --transition-fast: 0.25s ease;
@@ -23,13 +24,13 @@
     }
 
     body.dark {
-      --bg: #020617;
-      --bg-soft: #020617;
-      --sidebar-bg: #030712;
-      --text-main: #f9fafb;
-      --text-muted: #9ca3af;
-      --border-subtle: #111827;
-      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.65);
+      --bg: #111317;
+      --bg-soft: #181b21;
+      --sidebar-bg: #14171c;
+      --text-main: #f5f2eb;
+      --text-muted: #a8a29e;
+      --border-subtle: #2b303a;
+      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -85,13 +86,13 @@
       width: 36px;
       height: 36px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #a3e635, #4ade80);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      color: #022c22;
-      box-shadow: 0 12px 26px rgba(132, 204, 22, 0.6);
+      color: #1c1917;
+      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.38);
     }
 
     .brand-text-main {
@@ -137,11 +138,11 @@
       width: 26px;
       height: 26px;
       border-radius: 999px;
-      background: #e5f6bf;
+      background: #fef3c7;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #47630b;
+      color: #92400e;
       font-size: 13px;
     }
 
@@ -156,19 +157,19 @@
     }
 
     .nav-link.active {
-      background: #8ccf23;
-      color: #f9fafb;
+      background: #d97706;
+      color: #1c1917;
       font-weight: 600;
     }
 
     .nav-link.active .nav-link-icon {
-      background: #f9fafb;
-      color: #8ccf23;
+      background: #fffdf9;
+      color: #b45309;
     }
 
     body.dark .nav-link.active {
-      background: #8ccf23;
-      color: #022c22;
+      background: #f59e0b;
+      color: #1c1917;
     }
 
     /* Main + top bar */
@@ -234,11 +235,11 @@
       padding: 8px 14px;
       border-radius: var(--radius-full);
       border: 1px solid var(--border-subtle);
-      background: rgba(248, 250, 252, 0.9);
+      background: rgba(255, 253, 249, 0.9);
     }
 
     body.dark .clock {
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(24, 27, 33, 0.95);
     }
 
     .theme-toggle {
@@ -285,7 +286,7 @@
       width: 80px;
       height: 3px;
       margin: 10px auto 0;
-      background: linear-gradient(to right, #8ccf23, #4ade80);
+      background: linear-gradient(to right, #fbbf24, #d97706);
       border-radius: 999px;
     }
 
@@ -294,9 +295,13 @@
       margin-bottom: 12px;
       font-size: 20px;
       font-weight: 700;
-      color: #2563eb;
+      color: #b45309;
       padding-left: 10px;
-      border-left: 5px solid #ffd5c2;
+      border-left: 5px solid #f59e0b;
+    }
+
+    body.dark .category-title {
+      color: #fbbf24;
     }
 
     .category-title::after {
@@ -304,7 +309,11 @@
       display: block;
       height: 2px;
       margin-top: 4px;
-      background: linear-gradient(to right, #bfdbfe, transparent);
+      background: linear-gradient(to right, #fde68a, transparent);
+    }
+
+    body.dark .category-title::after {
+      background: linear-gradient(to right, rgba(245, 158, 11, 0.45), transparent);
     }
 
     .grid {
@@ -314,33 +323,33 @@
     }
 
     .msg-card {
-      background: #ffffff;
+      background: #fffdf9;
       padding: 18px;
       border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 6px 20px rgba(28, 25, 23, 0.06);
       cursor: pointer;
-      border: 1.5px solid #ffd5c2;
+      border: 1.5px solid #fde68a;
       transition: 0.2s ease;
       font-size: 18px;
-      color: #020617;
+      color: #1c1917;
     }
 
     .msg-card:hover {
-      background: #fff7f3;
+      background: #fef3c7;
       transform: translateY(-3px);
-      border-color: #ffbfa6;
+      border-color: #d97706;
     }
 
     body.dark .msg-card {
-      background: #020617;
-      color: #f9fafb;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
-      border-color: #1d7f1f;
+      background: #14171c;
+      color: #f5f2eb;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      border-color: #78350f;
     }
 
     body.dark .msg-card:hover {
-      background: #111827;
-      border-color: #40f916;
+      background: #1f242c;
+      border-color: #f59e0b;
     }
 
     @media (max-width: 960px) {
@@ -442,13 +451,18 @@
         <h1 class="page-title">Saved Messages — Blink2Speak</h1>
 
         <!-- Dynamic Container for Categories & Phrases -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
           <div>
             <p style="font-size:14px; color:var(--text-muted);">Loaded dynamically from MySQL <code>Saved_Message</code> & <code>Message_Category</code> tables</p>
           </div>
-          <button id="addPhraseBtn" style="padding:8px 16px; border-radius:8px; background:var(--accent); color:#022c22; font-weight:600; border:none; cursor:pointer;">
-            + Add New Phrase
-          </button>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button id="savedScanToggleBtn" onclick="toggleSavedAutoScan()" style="padding:8px 16px; border-radius:8px; background:var(--sidebar-bg); color:var(--text-main); font-weight:600; border:1px solid var(--border-subtle); cursor:pointer;">
+              🔄 Auto-Scan: OFF
+            </button>
+            <button id="addPhraseBtn" style="padding:8px 16px; border-radius:8px; background:var(--accent); color:#1c1917; font-weight:600; border:none; cursor:pointer;">
+              + Add New Phrase
+            </button>
+          </div>
         </div>
 
         <div id="categoriesContainer">
@@ -484,7 +498,7 @@
             </div>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
               <button onclick="document.getElementById('addModal').style.display='none'" style="padding:6px 14px; border-radius:8px; border:1px solid var(--border-subtle); background:transparent; color:inherit; cursor:pointer;">Cancel</button>
-              <button id="savePhraseConfirmBtn" style="padding:6px 14px; border-radius:8px; background:var(--accent); color:#022c22; font-weight:600; border:none; cursor:pointer;">Save to DBMS</button>
+              <button id="savePhraseConfirmBtn" style="padding:6px 14px; border-radius:8px; background:var(--accent); color:#1c1917; font-weight:600; border:none; cursor:pointer;">Save to DBMS</button>
             </div>
           </div>
         </div>
@@ -528,7 +542,7 @@
       if (!text) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "en-IN";
+      utterance.lang = typeof getPreferredSpeechLang === 'function' ? getPreferredSpeechLang() : "en-IN";
       utterance.rate = 0.9;
       window.speechSynthesis.speak(utterance);
     }
@@ -537,15 +551,14 @@
       speakMessage(text);
 
       try {
-        const res = await apiRequest('/messages', {
-          method: 'POST',
-          body: JSON.stringify({
-            message_text: text,
-            method: 'predefined'
-          })
+        const res = await sendMessageWithOfflineSupport({
+          message_text: text,
+          method: 'predefined'
         });
 
-        if (res.emergency_alert_triggered) {
+        if (res.offlineQueued) {
+          return;
+        } else if (res.emergency_alert_triggered) {
           showToast('🚨 EMERGENCY ALERT Triggered in DBMS & Dispatched to Caregiver!', false);
         } else {
           showToast(`Logged to History: "${text}"`);
@@ -554,6 +567,50 @@
         console.warn('API message log fallback:', err.message);
       }
     }
+
+    // Hands-Free Auto-Scan across saved phrase cards
+    let savedScanActive = false;
+    let savedScanTimer = null;
+    let savedScanIdx = 0;
+
+    function toggleSavedAutoScan() {
+      savedScanActive = !savedScanActive;
+      const btn = document.getElementById('savedScanToggleBtn');
+      const cards = [...document.querySelectorAll('.msg-card')];
+      if (savedScanActive && cards.length) {
+        btn.textContent = '🔄 Auto-Scan: ON (Space/Enter)';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = '#1c1917';
+        savedScanIdx = 0;
+        cards.forEach(c => c.classList.remove('b2s-scan-active'));
+        cards[0].classList.add('b2s-scan-active');
+        savedScanTimer = setInterval(() => {
+          const currentCards = [...document.querySelectorAll('.msg-card')];
+          if (!currentCards.length) return;
+          currentCards.forEach(c => c.classList.remove('b2s-scan-active'));
+          savedScanIdx = (savedScanIdx + 1) % currentCards.length;
+          currentCards[savedScanIdx].classList.add('b2s-scan-active');
+          currentCards[savedScanIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 1800);
+        showToast('Auto-Scan started. Press Spacebar or Enter to speak the highlighted phrase.');
+      } else {
+        savedScanActive = false;
+        btn.textContent = '🔄 Auto-Scan: OFF';
+        btn.style.background = 'var(--sidebar-bg)';
+        btn.style.color = 'var(--text-main)';
+        clearInterval(savedScanTimer);
+        cards.forEach(c => c.classList.remove('b2s-scan-active'));
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!savedScanActive) return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        const cards = [...document.querySelectorAll('.msg-card')];
+        if (cards[savedScanIdx]) cards[savedScanIdx].click();
+      }
+    });
 
     async function loadSavedMessages() {
       const container = document.getElementById('categoriesContainer');
@@ -623,5 +680,6 @@
 
     loadSavedMessages();
   </script>
+  <script src="patient-assist.js"></script>
 </body>
 </html>

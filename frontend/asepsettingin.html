@@ -7,15 +7,15 @@
 
   <style>
     :root {
-      --bg: #f4f5f7;
-      --bg-soft: #ffffff;
-      --sidebar-bg: #f9fafb;
-      --accent: #8ccf23;
-      --accent-dark: #64a411;
-      --text-main: #111827;
-      --text-muted: #6b7280;
-      --border-subtle: #e5e7eb;
-      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --bg: #f7f4ef;
+      --bg-soft: #fffdf9;
+      --sidebar-bg: #f2ede4;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --border-subtle: #e5dfd3;
+      --shadow-soft: 0 18px 40px rgba(28, 25, 23, 0.08);
       --radius-lg: 22px;
       --radius-md: 14px;
       --radius-full: 999px;
@@ -25,13 +25,13 @@
     }
 
     body.dark {
-      --bg: #020617;
-      --bg-soft: #020617;
-      --sidebar-bg: #030712;
-      --text-main: #f9fafb;
-      --text-muted: #9ca3af;
-      --border-subtle: #111827;
-      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.65);
+      --bg: #111317;
+      --bg-soft: #181b21;
+      --sidebar-bg: #14171c;
+      --text-main: #f5f2eb;
+      --text-muted: #a8a29e;
+      --border-subtle: #2b303a;
+      --shadow-soft: 0 22px 50px rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -86,13 +86,13 @@
       width: 36px;
       height: 36px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #a3e635, #4ade80);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      color: #022c22;
-      box-shadow: 0 12px 26px rgba(132, 204, 22, 0.6);
+      color: #1c1917;
+      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.38);
     }
 
     .brand-text-main {
@@ -138,11 +138,11 @@
       width: 26px;
       height: 26px;
       border-radius: 999px;
-      background: #e5f6bf;
+      background: #fef3c7;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #47630b;
+      color: #92400e;
       font-size: 13px;
     }
 
@@ -157,19 +157,19 @@
     }
 
     .nav-link.active {
-      background: #8ccf23;
-      color: #f9fafb;
+      background: #d97706;
+      color: #1c1917;
       font-weight: 600;
     }
 
     .nav-link.active .nav-link-icon {
-      background: #f9fafb;
-      color: #8ccf23;
+      background: #fffdf9;
+      color: #b45309;
     }
 
     body.dark .nav-link.active {
-      background: #8ccf23;
-      color: #022c22;
+      background: #f59e0b;
+      color: #1c1917;
     }
 
     main {
@@ -233,11 +233,11 @@
       padding: 8px 14px;
       border-radius: var(--radius-full);
       border: 1px solid var(--border-subtle);
-      background: rgba(248, 250, 252, 0.9);
+      background: rgba(255, 253, 249, 0.9);
     }
 
     body.dark .clock {
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(24, 27, 33, 0.95);
     }
 
     .theme-toggle {
@@ -291,7 +291,7 @@
     }
 
     .settings-card {
-      background: #ffffff;
+      background: #fffdf9;
       border-radius: 20px;
       padding: 18px 18px 16px;
       border: 1px solid var(--border-subtle);
@@ -303,9 +303,9 @@
     }
 
     body.dark .settings-card {
-      background: #020617;
-      border-color: #111827;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      background: #14171c;
+      border-color: #2b303a;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     }
 
     .settings-card-header {
@@ -358,7 +358,7 @@
       position: absolute;
       cursor: pointer;
       inset: 0;
-      background: #e5e7eb;
+      background: #e5dfd3;
       border-radius: 999px;
       transition: 0.2s;
     }
@@ -370,14 +370,14 @@
       width: 18px;
       left: 2px;
       bottom: 2px;
-      background-color: #ffffff;
+      background-color: #fffdf9;
       border-radius: 50%;
       transition: 0.2s;
-      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 2px 4px rgba(28, 25, 23, 0.25);
     }
 
     input:checked + .slider {
-      background: linear-gradient(135deg, #a3e635, #65a30d);
+      background: linear-gradient(135deg, #fbbf24, #d97706);
     }
 
     input:checked + .slider::before {
@@ -392,7 +392,7 @@
 
     input[type="range"] {
       flex: 1;
-      accent-color: #8ccf23;
+      accent-color: #d97706;
     }
 
     .range-value {
@@ -407,14 +407,14 @@
       border: 1px solid var(--border-subtle);
       padding: 6px 10px;
       font-size: 13px;
-      background: #ffffff;
+      background: #fffdf9;
       color: var(--text-main);
     }
 
     body.dark select {
-      background: #020617;
+      background: #14171c;
       color: var(--text-main);
-      border-color: #111827;
+      border-color: #2b303a;
     }
 
     .pill {
@@ -424,13 +424,13 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
-      background: rgba(190, 242, 100, 0.16);
-      color: #4d7c0f;
+      background: rgba(217, 119, 6, 0.14);
+      color: #92400e;
     }
 
     body.dark .pill {
-      background: rgba(132, 204, 22, 0.14);
-      color: #bef264;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
     }
 
     .preview-box {
@@ -455,13 +455,13 @@
       padding: 10px 20px;
       font-size: 13px;
       font-weight: 600;
-      background: linear-gradient(135deg, #a3e635, #65a30d);
-      color: #022c22;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1c1917;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 14px 32px rgba(132, 204, 22, 0.6);
+      box-shadow: 0 14px 32px rgba(217, 119, 6, 0.42);
       transition:
         transform var(--transition-fast),
         box-shadow var(--transition-fast),
@@ -471,7 +471,7 @@
     .btn-primary:hover {
       transform: translateY(-1px);
       filter: brightness(1.03);
-      box-shadow: 0 18px 40px rgba(132, 204, 22, 0.8);
+      box-shadow: 0 18px 40px rgba(217, 119, 6, 0.58);
     }
 
     .btn-ghost {
@@ -489,11 +489,11 @@
 
     .btn-ghost:hover {
       transform: translateY(-1px);
-      background: rgba(248, 250, 252, 0.85);
+      background: rgba(242, 237, 228, 0.85);
     }
 
     body.dark .btn-ghost:hover {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(31, 36, 44, 0.9);
     }
 
     @media (max-width: 960px) {
@@ -657,6 +657,9 @@
               Detection is <strong>on</strong>, sensitivity <strong>5/10</strong>,
               minimum duration <strong>500 ms</strong>.
             </div>
+            <button id="openWizardBtn" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 4px;">
+              ✨ Launch 10-Second Eye Calibration Wizard
+            </button>
           </section>
 
           <!-- Feedback & audio -->
@@ -701,7 +704,19 @@
               </select>
             </div>
 
-            <div class="preview-box"id="audioPreview">
+            <div>
+              <div class="settings-label">Speech language</div>
+              <div class="settings-hint">Used for voice synthesis across your hub.</div>
+              <select id="languageSelect">
+                <option value="en-IN">English (India)</option>
+                <option value="en-US">English (US)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="hi-IN">Hindi (India)</option>
+                <option value="es-ES">Spanish</option>
+              </select>
+            </div>
+
+            <div class="preview-box" id="audioPreview">
             Blink click is <strong>on</strong>, volume <strong>70%</strong>,
             voice style <strong>Calm</strong>.
             </div>
@@ -709,6 +724,72 @@
             🔊 Test Voice Settings
             </button>
           </section>
+
+          <!-- Accessibility & Display Presets -->
+          <section class="settings-card" style="grid-column: 1 / -1;">
+            <div class="settings-card-header">
+              <div>
+                <h3>Accessibility & Display Presets</h3>
+                <p>Tune contrast and text size for low-vision comfort across all pages.</p>
+              </div>
+              <span class="pill">
+                <span>♿</span> <span>WCAG Assist</span>
+              </span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px;">
+              <div class="settings-row" style="background:var(--bg); padding:12px 14px; border-radius:14px; border:1px solid var(--border-subtle);">
+                <div>
+                  <div class="settings-label">High-Contrast Mode</div>
+                  <div class="settings-hint">Pure black with high-visibility yellow/amber.</div>
+                </div>
+                <label class="switch">
+                  <input id="contrastToggle" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div style="background:var(--bg); padding:12px 14px; border-radius:14px; border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div>
+                  <div class="settings-label">Text Size Scale</div>
+                  <div class="settings-hint">Applies across all patient views.</div>
+                </div>
+                <select id="fontScaleSelect">
+                  <option value="normal">Normal</option>
+                  <option value="large">Large (+15%)</option>
+                  <option value="xlarge">Extra Large (+30%)</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Guided 10-Second Eye Calibration Wizard Modal -->
+        <div id="wizardModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:1000; align-items:center; justify-content:center; padding:20px;">
+          <div style="background:var(--bg-soft); border:2px solid var(--accent); border-radius:20px; padding:24px; width:100%; max-width:540px; box-shadow:0 24px 60px rgba(0,0,0,0.5);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="font-size:18px; font-weight:700;">👁️ 10-Second Eye Calibration Wizard</h3>
+              <button id="closeWizardBtn" style="background:transparent; border:none; font-size:22px; cursor:pointer; color:var(--text-muted);">&times;</button>
+            </div>
+            <p id="wizardStepText" style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
+              Hold steady in front of your webcam, or use the manual tap button if your camera isn't connected.
+            </p>
+            <div style="position:relative; border-radius:14px; overflow:hidden; background:#111317; height:220px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; border:1px solid var(--border-subtle);">
+              <video id="wizardVideo" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:none;"></video>
+              <div id="wizardFallbackBox" style="color:#f5f2eb; text-align:center; padding:16px;">
+                <div style="font-size:32px; margin-bottom:6px;">📷</div>
+                <div id="wizardStatusLabel" style="font-size:14px; font-weight:600;">Ready to calibrate</div>
+              </div>
+            </div>
+            <div style="background:var(--bg); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; font-size:13px;">
+              <span>Detected EAR / Timing: <strong id="wizardMetric">--</strong></span>
+              <span>Progress: <strong id="wizardProgress">0%</strong></span>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+              <button id="wizardTapBtn" class="btn-ghost" style="display:none;">👆 Tap Blink (Fallback)</button>
+              <button id="startWizardBtn" class="btn-primary">▶ Start 10s Calibration</button>
+            </div>
+          </div>
         </div>
 
         <div class="save-row">
@@ -785,6 +866,9 @@
     const volumeRange = document.getElementById("volumeRange");
     const volumeValue = document.getElementById("volumeValue");
     const voiceSelect = document.getElementById("voiceSelect");
+    const languageSelect = document.getElementById("languageSelect");
+    const contrastToggle = document.getElementById("contrastToggle");
+    const fontScaleSelect = document.getElementById("fontScaleSelect");
     const audioPreview = document.getElementById("audioPreview");
     const saveBtn = document.getElementById("saveBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -797,6 +881,7 @@
       clickSound: true,
       volume: 70,
       voice: "calm",
+      language: "en-IN",
     };
 
     function loadSettings() {
@@ -813,6 +898,9 @@
       volumeRange.value = settings.volume;
       volumeValue.textContent = settings.volume + "%";
       voiceSelect.value = settings.voice;
+      languageSelect.value = settings.language || localStorage.getItem("b2s_speech_lang") || "en-IN";
+      contrastToggle.checked = localStorage.getItem("b2s_contrast") === "high";
+      fontScaleSelect.value = localStorage.getItem("b2s_font_scale") || "normal";
       updateDetectionPreview();
       updateAudioPreview();
     }
@@ -825,6 +913,7 @@
         clickSound: clickToggle.checked,
         volume: Number(volumeRange.value),
         voice: voiceSelect.value,
+        language: languageSelect.value,
       };
     }
 
@@ -862,10 +951,22 @@
       updateAudioPreview();
     });
     voiceSelect.addEventListener("change", updateAudioPreview);
+    languageSelect.addEventListener("change", () => {
+      localStorage.setItem("b2s_speech_lang", languageSelect.value);
+    });
+    contrastToggle.addEventListener("change", () => {
+      localStorage.setItem("b2s_contrast", contrastToggle.checked ? "high" : "normal");
+      if (typeof applyAccessibilityPreferences === "function") applyAccessibilityPreferences();
+    });
+    fontScaleSelect.addEventListener("change", () => {
+      localStorage.setItem("b2s_font_scale", fontScaleSelect.value);
+      if (typeof applyAccessibilityPreferences === "function") applyAccessibilityPreferences();
+    });
 
     saveBtn.addEventListener("click", async () => {
       const settings = getSettingsFromUI();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      localStorage.setItem("b2s_speech_lang", settings.language || "en-IN");
       
       saveBtn.innerHTML = "<span>Saving to DBMS...</span>";
 
@@ -876,6 +977,7 @@
             sensitivity: parseInt(settings.sensitivity),
             blink_threshold: parseFloat(settings.minDuration) / 2500.0,
             voice_type: settings.voice,
+            language: settings.language || 'en-IN',
             speech_speed: settings.voice === 'calm' ? 0.85 : (settings.voice === 'bright' ? 1.0 : 0.75)
           })
         });
@@ -889,11 +991,15 @@
       
       setTimeout(() => {
         saveBtn.innerHTML = "<span>Save settings</span> <span>✓</span>";
-        saveBtn.style.background = "linear-gradient(135deg, #a3e635, #65a30d)";
+        saveBtn.style.background = "linear-gradient(135deg, #fbbf24, #d97706)";
       }, 2500);
     });
 
     resetBtn.addEventListener("click", () => {
+      localStorage.setItem("b2s_contrast", "normal");
+      localStorage.setItem("b2s_font_scale", "normal");
+      localStorage.setItem("b2s_speech_lang", "en-IN");
+      if (typeof applyAccessibilityPreferences === "function") applyAccessibilityPreferences();
       applySettingsToUI(defaultSettings);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSettings));
     });
@@ -907,8 +1013,10 @@
           const merged = {
             ...loadSettings(),
             sensitivity: s.sensitivity || 5,
-            voice: s.voice_type || 'calm'
+            voice: s.voice_type || 'calm',
+            language: s.language || localStorage.getItem("b2s_speech_lang") || 'en-IN'
           };
+          localStorage.setItem("b2s_speech_lang", merged.language);
           applySettingsToUI(merged);
         } else {
           applySettingsToUI(loadSettings());
@@ -918,6 +1026,138 @@
       }
     }
     loadDbSettings();
+
+    // Guided 10-Second Eye Calibration Wizard
+    const wizardModal = document.getElementById("wizardModal");
+    const wizardVideo = document.getElementById("wizardVideo");
+    const wizardFallbackBox = document.getElementById("wizardFallbackBox");
+    const wizardStepText = document.getElementById("wizardStepText");
+    const wizardStatusLabel = document.getElementById("wizardStatusLabel");
+    const wizardMetric = document.getElementById("wizardMetric");
+    const wizardProgress = document.getElementById("wizardProgress");
+    const startWizardBtn = document.getElementById("startWizardBtn");
+    const wizardTapBtn = document.getElementById("wizardTapBtn");
+    let wizardStream = null;
+    let wizardTimer = null;
+
+    function stopWizard() {
+      if (wizardTimer) clearInterval(wizardTimer);
+      if (wizardStream) {
+        wizardStream.getTracks().forEach(t => t.stop());
+        wizardStream = null;
+      }
+      wizardVideo.style.display = "none";
+      wizardFallbackBox.style.display = "block";
+    }
+
+    document.getElementById("openWizardBtn").addEventListener("click", () => {
+      wizardModal.style.display = "flex";
+      wizardProgress.textContent = "0%";
+      wizardMetric.textContent = "--";
+      wizardStatusLabel.textContent = "Ready to calibrate";
+    });
+    document.getElementById("closeWizardBtn").addEventListener("click", () => {
+      stopWizard();
+      wizardModal.style.display = "none";
+    });
+
+    startWizardBtn.addEventListener("click", async () => {
+      startWizardBtn.disabled = true;
+      let camReady = false;
+      const samples = [];
+      let tapDownAt = 0;
+      const tapDurations = [];
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          wizardStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          wizardVideo.srcObject = wizardStream;
+          wizardVideo.style.display = "block";
+          wizardFallbackBox.style.display = "none";
+          camReady = true;
+        }
+      } catch {
+        camReady = false;
+      }
+
+      if (!camReady) {
+        wizardTapBtn.style.display = "inline-flex";
+        wizardStatusLabel.textContent = "Camera unavailable — tap & hold button to simulate blinks";
+      }
+
+      const onTapDown = () => { tapDownAt = performance.now(); };
+      const onTapUp = () => {
+        if (tapDownAt) {
+          tapDurations.push(performance.now() - tapDownAt);
+          wizardMetric.textContent = `${Math.round(tapDurations[tapDurations.length - 1])} ms`;
+          tapDownAt = 0;
+        }
+      };
+      wizardTapBtn.onmousedown = onTapDown;
+      wizardTapBtn.onmouseup = onTapUp;
+      wizardTapBtn.ontouchstart = onTapDown;
+      wizardTapBtn.ontouchend = onTapUp;
+
+      // Sample canvas luminance variance as lightweight blink/motion indicator if camera active
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      let elapsed = 0;
+      const totalMs = 10000;
+
+      wizardTimer = setInterval(() => {
+        elapsed += 200;
+        const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+        wizardProgress.textContent = pct + "%";
+
+        if (elapsed <= 3000) {
+          wizardStepText.textContent = "Step 1/3 (0–3s): Keep your eyes open and look naturally at the center.";
+        } else if (elapsed <= 6500) {
+          wizardStepText.textContent = "Step 2/3 (3–6.5s): Perform 3 normal short blinks.";
+        } else {
+          wizardStepText.textContent = "Step 3/3 (6.5–10s): Perform 2 slower long blinks (dashes).";
+        }
+
+        if (camReady && wizardVideo.videoWidth > 0) {
+          canvas.width = 64;
+          canvas.height = 48;
+          ctx.drawImage(wizardVideo, 0, 0, 64, 48);
+          const data = ctx.getImageData(16, 12, 32, 24).data;
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 4) sum += data[i];
+          const avg = sum / (data.length / 4);
+          samples.push(avg);
+          wizardMetric.textContent = `Luma ${avg.toFixed(1)}`;
+        }
+
+        if (elapsed >= totalMs) {
+          clearInterval(wizardTimer);
+          stopWizard();
+          wizardTapBtn.style.display = "none";
+          startWizardBtn.disabled = false;
+
+          // Compute personalized sensitivity & dash duration
+          let suggestedSensitivity = 6;
+          let suggestedDuration = 500;
+          if (tapDurations.length >= 2) {
+            const sorted = [...tapDurations].sort((a, b) => a - b);
+            const mid = sorted[Math.floor(sorted.length / 2)];
+            suggestedDuration = mid < 450 ? 450 : mid > 575 ? 600 : Math.round(mid / 50) * 50;
+          } else if (samples.length > 10) {
+            const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+            const variance = samples.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / samples.length;
+            suggestedSensitivity = variance < 8 ? 7 : variance > 40 ? 4 : 6;
+            suggestedDuration = mean < 85 ? 550 : 500;
+          }
+
+          sensitivityRange.value = suggestedSensitivity;
+          sensitivityValue.textContent = suggestedSensitivity + "/10";
+          durationSelect.value = String(suggestedDuration);
+          updateDetectionPreview();
+          wizardStepText.textContent = `Calibration complete! Applied sensitivity ${suggestedSensitivity}/10 and minimum dash duration ${suggestedDuration} ms. Click "Save settings" to persist to DBMS.`;
+          showToast(`Calibrated: sensitivity ${suggestedSensitivity}/10, dash ${suggestedDuration} ms`);
+        }
+      }, 200);
+    });
     // Test voice button
 document.getElementById("testVoiceBtn").addEventListener("click", () => {
   const settings = getSettingsFromUI();
@@ -958,11 +1198,11 @@ document.getElementById("testVoiceBtn").addEventListener("click", () => {
     }
     
     utter.volume = settings.volume / 100;
-    utter.lang = "en-IN";
+    utter.lang = settings.language || "en-IN";
     speechSynthesis.speak(utter);
   }, 150);
 });
   </script>
-  <script src="api.js"></script>
+  <script src="patient-assist.js"></script>
 </body>
 </html>

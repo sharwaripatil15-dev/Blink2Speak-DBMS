@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const realtime = require('../realtime');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
 // GET /api/alerts - List alerts (Caregiver = Assigned patients, Doctor = Hospital patients, Admin = All)
@@ -92,6 +93,31 @@ router.post('/:id/acknowledge', authenticateToken, authorizeRoles('Caregiver', '
     // Call AcknowledgeAlert stored procedure
     await db.query('CALL AcknowledgeAlert(?, ?)', [alertId, caregiverId]);
 
+    let alertPatientId = null;
+    try {
+      const rows = await db.query('SELECT alert_id, patient_id, severity FROM Alert WHERE alert_id = ?', [alertId]);
+      if (rows.length > 0) alertPatientId = rows[0].patient_id;
+    } catch {}
+
+    const senderName = req.user.name || req.user.username || 'Caregiver';
+    realtime.broadcastEvent('alert_updated', {
+      alert_id: alertId,
+      patient_id: alertPatientId,
+      status: 'acknowledged',
+      caregiver_id: caregiverId,
+      caregiver_name: senderName
+    });
+
+    if (alertPatientId) {
+      realtime.addReply({
+        patient_id: alertPatientId,
+        sender_name: senderName,
+        sender_role: req.user.role,
+        alert_id: alertId,
+        message: `${senderName} acknowledged your alert and is on the way.`
+      });
+    }
+
     res.json({
       success: true,
       message: 'Alert acknowledged successfully.',
@@ -129,6 +155,19 @@ router.post('/:id/resolve', authenticateToken, authorizeRoles('Caregiver', 'Doct
       `, [alertId]);
     }
 
+    let alertPatientId = null;
+    try {
+      const rows = await db.query('SELECT alert_id, patient_id FROM Alert WHERE alert_id = ?', [alertId]);
+      if (rows.length > 0) alertPatientId = rows[0].patient_id;
+    } catch {}
+
+    realtime.broadcastEvent('alert_updated', {
+      alert_id: alertId,
+      patient_id: alertPatientId,
+      status: 'resolved',
+      caregiver_name: req.user.name || req.user.username || 'Caregiver'
+    });
+
     res.json({ success: true, message: 'Alert resolved successfully.', alert_id: alertId });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -164,6 +203,62 @@ router.get('/active-count', authenticateToken, authorizeRoles('Caregiver', 'Doct
 
     const count = await db.query(sql, params);
     res.json({ success: true, pending_count: count[0].pending_count });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/alerts/my-status - Patient checks their active/recent alert status & caregiver replies
+router.get('/my-status', authenticateToken, authorizeRoles('Patient', 'Admin'), async (req, res) => {
+  try {
+    let patientId = req.query.patient_id || req.user.patient_id;
+    if (!patientId) {
+      const p = await db.query('SELECT patient_id FROM Patient WHERE user_id = ?', [req.user.user_id]);
+      if (p.length > 0) patientId = p[0].patient_id;
+    }
+    if (!patientId) {
+      return res.json({ success: true, alerts: [], replies: [] });
+    }
+
+    const rows = await db.query(`
+      SELECT a.alert_id, a.patient_id, a.severity, a.status, a.raised_at, a.acknowledged_at,
+             c.name AS acknowledged_by_name, mh.message_text
+      FROM Alert a
+      LEFT JOIN Caregiver c ON a.acknowledged_by = c.caregiver_id
+      LEFT JOIN Message_History mh ON a.history_id = mh.history_id
+      WHERE a.patient_id = ?
+      ORDER BY a.raised_at DESC
+      LIMIT 5;
+    `, [patientId]);
+
+    const patientAlerts = (rows || []).filter(a => Number(a.patient_id) === Number(patientId)).slice(0, 5);
+    res.json({
+      success: true,
+      alerts: patientAlerts,
+      replies: realtime.getReplies(patientId)
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/alerts/reply - Caregiver/Doctor/Admin sends quick two-way reply to patient
+router.post('/reply', authenticateToken, authorizeRoles('Caregiver', 'Doctor', 'Admin'), async (req, res) => {
+  try {
+    const { patient_id, message, alert_id } = req.body;
+    if (!patient_id || !message || !String(message).trim()) {
+      return res.status(400).json({ success: false, message: 'patient_id and message are required.' });
+    }
+
+    const reply = realtime.addReply({
+      patient_id,
+      sender_name: req.user.name || req.user.username || req.user.role,
+      sender_role: req.user.role,
+      message,
+      alert_id: alert_id || null
+    });
+
+    res.status(201).json({ success: true, data: reply });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

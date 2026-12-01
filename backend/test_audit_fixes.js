@@ -1,11 +1,12 @@
 const http = require('http');
+const TEST_PORT = parseInt(process.env.TEST_PORT || '3000', 10);
 
 function request(path, options = {}) {
   return new Promise((resolve, reject) => {
     const postData = options.body ? JSON.stringify(options.body) : null;
     const reqOptions = {
-      hostname: 'localhost',
-      port: 3000,
+      hostname: '127.0.0.1',
+      port: TEST_PORT,
       path: '/api' + path,
       method: options.method || 'GET',
       headers: {
@@ -181,6 +182,68 @@ async function runTests() {
       headers: { Authorization: `Bearer ${adminToken}` }
     });
     assert(adminStats.status === 200 && adminStats.body.data.total_users > 0, 'Admin GET /admin/system-stats returns DBMS health stats');
+
+    // 8. New User-POV Feature Endpoints
+    console.log('\n[TEST 8] Verifying new user-POV feature endpoints...');
+    const replyRes = await request('/alerts/reply', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${caregiverToken}` },
+      body: { patient_id: 1, message: 'On my way now' }
+    });
+    assert(replyRes.status === 201 && replyRes.body.success, 'Caregiver POST /alerts/reply sends two-way reply');
+
+    const myStatusRes = await request('/alerts/my-status', {
+      headers: { Authorization: `Bearer ${patientToken}` }
+    });
+    assert(myStatusRes.status === 200 && Array.isArray(myStatusRes.body.replies) && myStatusRes.body.replies.length > 0, 'Patient GET /alerts/my-status receives caregiver replies');
+
+    const handoverRes = await request('/caregivers/handover', {
+      headers: { Authorization: `Bearer ${caregiverToken}` }
+    });
+    assert(handoverRes.status === 200 && handoverRes.body.handover && handoverRes.body.handover.summary, 'Caregiver GET /caregivers/handover returns shift handover digest');
+
+    const suggestionsRes = await request('/messages/suggestions', {
+      headers: { Authorization: `Bearer ${patientToken}` }
+    });
+    assert(suggestionsRes.status === 200 && Array.isArray(suggestionsRes.body.words) && suggestionsRes.body.words.length > 0, 'Patient GET /messages/suggestions returns predictive words & phrases');
+
+    const addShortcutRes = await request('/morse/shortcuts', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${doctorToken}` },
+      body: { patient_id: 1, pattern: '.-.', phrase: 'Need suction check', urgency: 'High' }
+    });
+    assert(addShortcutRes.status === 201 && addShortcutRes.body.success, 'Doctor POST /morse/shortcuts creates custom patient shortcut');
+
+    const getShortcutsRes = await request('/morse/shortcuts?patient_id=1', {
+      headers: { Authorization: `Bearer ${patientToken}` }
+    });
+    assert(getShortcutsRes.status === 200 && getShortcutsRes.body.data.some(s => s.pattern === '.-.'), 'Patient GET /morse/shortcuts retrieves custom shortcuts');
+
+    const analyticsDash = await request('/analytics/dashboard', {
+      headers: { Authorization: `Bearer ${doctorToken}` }
+    });
+    assert(analyticsDash.status === 200 && analyticsDash.body.data && analyticsDash.body.data.kpi, 'Doctor GET /analytics/dashboard returns complete analytics & trend data');
+
+    const patientTrends = await request('/analytics/patient/1/trends', {
+      headers: { Authorization: `Bearer ${doctorToken}` }
+    });
+    assert(patientTrends.status === 200 && Array.isArray(patientTrends.body.sessions) && patientTrends.body.sessions.length > 0, 'Doctor GET /analytics/patient/1/trends returns longitudinal session trends');
+
+    // SSE stream check
+    const sseOk = await new Promise((resolve) => {
+      const req = http.get(`http://127.0.0.1:${TEST_PORT}/api/events/stream?token=${encodeURIComponent(patientToken)}`, (res) => {
+        if (res.statusCode !== 200) { resolve(false); return; }
+        res.on('data', (chunk) => {
+          if (chunk.toString().includes('event: connected')) {
+            req.destroy();
+            resolve(true);
+          }
+        });
+      });
+      req.on('error', () => resolve(false));
+      setTimeout(() => { req.destroy(); resolve(false); }, 3000);
+    });
+    assert(sseOk, 'SSE GET /events/stream connects and emits initial connected event');
 
     console.log(`\n========================================`);
     console.log(`TEST SUMMARY: ${passed} Passed, ${failed} Failed`);

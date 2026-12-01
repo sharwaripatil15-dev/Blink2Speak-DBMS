@@ -34,6 +34,7 @@ app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/morse', require('./routes/morse'));
+app.use('/api/events', require('./routes/events'));
 
 // Health check & DB status
 app.get('/api/health', (req, res) => {

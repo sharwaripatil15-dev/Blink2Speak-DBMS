@@ -55,6 +55,61 @@ router.get('/my-patients', authenticateToken, authorizeRoles('Caregiver', 'Admin
   }
 });
 
+// GET /api/caregivers/handover - Shift handover digest for caregivers
+router.get('/handover', authenticateToken, authorizeRoles('Caregiver', 'Doctor', 'Admin'), async (req, res) => {
+  try {
+    let caregiverId = req.user.caregiver_id;
+    if (!caregiverId && req.user.role === 'Caregiver') {
+      const rows = await db.query('SELECT caregiver_id FROM Caregiver WHERE user_id = ?', [req.user.user_id]);
+      if (rows.length > 0) caregiverId = rows[0].caregiver_id;
+    }
+
+    const alerts = await db.query(`
+      SELECT a.alert_id, a.patient_id, p.name AS patient_name, a.severity, a.status, a.raised_at, mh.message_text
+      FROM Alert a
+      JOIN Patient p ON a.patient_id = p.patient_id
+      LEFT JOIN Message_History mh ON a.history_id = mh.history_id
+      ORDER BY a.raised_at DESC
+      LIMIT 25;
+    `);
+
+    const messages = await db.query(`
+      SELECT mh.history_id, mh.patient_id, p.name AS patient_name, mh.message_text, mh.method, mh.timestamp
+      FROM Message_History mh
+      JOIN Patient p ON mh.patient_id = p.patient_id
+      ORDER BY mh.timestamp DESC
+      LIMIT 15;
+    `);
+
+    const devices = await db.query('SELECT device_id, camera_type, patient_id, status, last_calibrated FROM Device');
+
+    const pending = (alerts || []).filter(a => a.status === 'pending');
+    const acknowledged = (alerts || []).filter(a => a.status === 'acknowledged');
+    const resolved = (alerts || []).filter(a => a.status === 'resolved');
+
+    res.json({
+      success: true,
+      handover: {
+        generated_at: new Date().toISOString(),
+        caregiver_name: req.user.name || req.user.username,
+        shift: req.user.shift || 'Current',
+        summary: {
+          pending_alerts: pending.length,
+          acknowledged_alerts: acknowledged.length,
+          resolved_alerts: resolved.length,
+          recent_messages: (messages || []).length,
+          active_devices: (devices || []).filter(d => d.status === 'Active').length
+        },
+        open_alerts: [...pending, ...acknowledged].slice(0, 10),
+        recent_messages: (messages || []).slice(0, 8),
+        devices: devices || []
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // GET /api/caregivers/workload - Workload stats from view v_caregiver_workload
 router.get('/workload', authenticateToken, async (req, res) => {
   try {
