@@ -164,6 +164,43 @@ async function sendMessageWithOfflineSupport(payload) {
   }
 }
 
+// Report live / partial patient speech attempt (appears in Caretaker Log if Notify is ON)
+function reportSpeechAttempt({ attempt_id, message_text, morse_pattern = null, method = 'morse', keepalive = false }) {
+  const token = Auth.getToken();
+  if (!token) return Promise.resolve(null);
+  const cleanText = String(message_text || '').trim();
+  const cleanMorse = morse_pattern ? String(morse_pattern).trim() : '';
+  if (!cleanText && !cleanMorse) return Promise.resolve(null);
+
+  const payload = JSON.stringify({
+    attempt_id: attempt_id || null,
+    message_text: cleanText,
+    morse_pattern: cleanMorse || null,
+    method: method || 'morse'
+  });
+
+  if (keepalive && typeof fetch === 'function') {
+    try {
+      return fetch(`${API_BASE}/messages/attempt`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: payload,
+        keepalive: true
+      }).catch(() => null);
+    } catch {
+      return Promise.resolve(null);
+    }
+  }
+
+  return apiRequest('/messages/attempt', {
+    method: 'POST',
+    body: payload
+  }).catch(() => null);
+}
+
 async function flushOfflineQueue() {
   const queue = getOfflineQueue();
   if (!queue.length || !navigator.onLine || !Auth.isLoggedIn()) return;
@@ -317,7 +354,7 @@ function subscribeRealtimeEvents(handlers = {}) {
       }
     });
 
-    ['alert_created', 'alert_updated', 'caregiver_reply', 'message_sent'].forEach((evtName) => {
+    ['alert_created', 'alert_updated', 'caregiver_reply', 'message_sent', 'caretaker_log_entry'].forEach((evtName) => {
       es.addEventListener(evtName, (e) => {
         try {
           const data = JSON.parse(e.data);

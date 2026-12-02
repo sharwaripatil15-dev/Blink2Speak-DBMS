@@ -131,6 +131,9 @@ async function query(sql, params = []) {
     if (cleanSql.includes('where alert_id = ?')) {
       return mock.alerts.filter(x => x.alert_id == params[0]);
     }
+    if (cleanSql.includes('where history_id = ?')) {
+      return mock.alerts.filter(x => x.history_id == params[0]);
+    }
     return mock.alerts;
   }
 

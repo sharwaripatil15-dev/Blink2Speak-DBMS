@@ -4,18 +4,36 @@ const db = require('../db');
 const realtime = require('../realtime');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
+async function resolvePatientIdentity(req) {
+  let patientId = req.body.patient_id || req.user.patient_id;
+  let patientName = req.user.name || null;
+
+  if (!patientId) {
+    const p = await db.query('SELECT patient_id, name FROM Patient WHERE user_id = ?', [req.user.user_id]);
+    if (p.length > 0) {
+      patientId = p[0].patient_id;
+      patientName = patientName || p[0].name;
+    }
+  } else if (!patientName) {
+    try {
+      const p = await db.query('SELECT name FROM Patient WHERE patient_id = ?', [patientId]);
+      if (p.length > 0) patientName = p[0].name;
+    } catch {}
+  }
+
+  return {
+    patientId,
+    patientName: patientName || req.user.username || 'Patient'
+  };
+}
+
 // POST /api/messages - Log a spoken or decoded message into Message_History
 // RESTRICTED TO PATIENT ONLY - Doctors, Caregivers, and Admins cannot send messages!
 // (Database Trigger trg_auto_create_emergency_alert will automatically fire if emergency!)
 router.post('/', authenticateToken, authorizeRoles('Patient'), async (req, res) => {
   try {
-    let patientId = req.body.patient_id || req.user.patient_id;
-    const { session_id, message_text, method, delivered_to } = req.body;
-
-    if (!patientId) {
-      const p = await db.query('SELECT patient_id FROM Patient WHERE user_id = ?', [req.user.user_id]);
-      if (p.length > 0) patientId = p[0].patient_id;
-    }
+    const { patientId, patientName } = await resolvePatientIdentity(req);
+    const { session_id, message_text, method, delivered_to, attempt_id, morse_pattern } = req.body;
 
     if (!patientId || !message_text) {
       return res.status(400).json({ success: false, message: 'patient_id and message_text are required.' });
@@ -24,10 +42,23 @@ router.post('/', authenticateToken, authorizeRoles('Patient'), async (req, res) 
     const messageMethod = method || 'morse';
     const targetDesk = delivered_to || 'Caregiver Alert Monitor';
 
-    const result = await db.query(`
-      INSERT INTO Message_History (session_id, patient_id, message_text, method, timestamp, delivered_to)
-      VALUES (?, ?, ?, ?, NOW(), ?);
-    `, [session_id || null, patientId, message_text.trim(), messageMethod, targetDesk]);
+    let result;
+    try {
+      result = await db.query(`
+        INSERT INTO Message_History (session_id, patient_id, message_text, method, timestamp, delivered_to)
+        VALUES (?, ?, ?, ?, NOW(), ?);
+      `, [session_id || null, patientId, message_text.trim(), messageMethod, targetDesk]);
+    } catch (insertErr) {
+      // Fallback if existing MySQL schema ENUM doesn't yet include 'tap'
+      if (messageMethod === 'tap' && /truncated|data too long|enum/i.test(insertErr.message || '')) {
+        result = await db.query(`
+          INSERT INTO Message_History (session_id, patient_id, message_text, method, timestamp, delivered_to)
+          VALUES (?, ?, ?, 'morse', NOW(), ?);
+        `, [session_id || null, patientId, message_text.trim(), targetDesk]);
+      } else {
+        throw insertErr;
+      }
+    }
 
     const newHistoryId = result.insertId;
 
@@ -43,16 +74,32 @@ router.post('/', authenticateToken, authorizeRoles('Patient'), async (req, res) 
     realtime.broadcastEvent('message_sent', {
       history_id: newHistoryId,
       patient_id: Number(patientId),
+      patient_name: patientName,
       message_text: message_text.trim(),
       method: messageMethod,
       timestamp: new Date().toISOString()
+    });
+
+    const recipientUserIds = await realtime.getAssignedCaretakerUserIds(db, patientId);
+    realtime.recordPatientSpeechForCaretakers({
+      patient_id: Number(patientId),
+      patient_name: patientName,
+      message_text: message_text.trim(),
+      morse_pattern: morse_pattern || null,
+      method: messageMethod,
+      status: hasAlert ? 'alert' : 'spoken',
+      attempt_id: attempt_id || null,
+      history_id: newHistoryId,
+      alert_id: hasAlert ? triggeredAlerts[0].alert_id : null,
+      alert_severity: hasAlert ? triggeredAlerts[0].severity : null,
+      recipient_user_ids: recipientUserIds
     });
 
     if (hasAlert) {
       realtime.broadcastEvent('alert_created', {
         alert_id: triggeredAlerts[0].alert_id,
         patient_id: Number(patientId),
-        patient_name: req.user.name || req.user.username || 'Patient',
+        patient_name: patientName,
         message_text: message_text.trim(),
         severity: triggeredAlerts[0].severity || 'Critical',
         status: triggeredAlerts[0].status || 'pending',
@@ -66,6 +113,40 @@ router.post('/', authenticateToken, authorizeRoles('Patient'), async (req, res) 
       history_id: newHistoryId,
       emergency_alert_triggered: hasAlert,
       alert: hasAlert ? triggeredAlerts[0] : null
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/messages/attempt - Live/partial patient speech attempt (logged to Caretaker Log when Notify is ON)
+router.post('/attempt', authenticateToken, authorizeRoles('Patient'), async (req, res) => {
+  try {
+    const { patientId, patientName } = await resolvePatientIdentity(req);
+    const { attempt_id, message_text, morse_pattern, method } = req.body;
+
+    const cleanText = String(message_text || '').trim();
+    const cleanMorse = String(morse_pattern || '').trim();
+
+    if (!patientId || (!cleanText && !cleanMorse)) {
+      return res.status(400).json({ success: false, message: 'patient_id and message_text or morse_pattern are required.' });
+    }
+
+    const recipientUserIds = await realtime.getAssignedCaretakerUserIds(db, patientId);
+    const recorded = realtime.recordPatientSpeechForCaretakers({
+      patient_id: Number(patientId),
+      patient_name: patientName,
+      message_text: cleanText || `Trying Morse: ${cleanMorse}`,
+      morse_pattern: cleanMorse || null,
+      method: method || 'morse',
+      status: 'trying',
+      attempt_id: attempt_id || null,
+      recipient_user_ids: recipientUserIds
+    });
+
+    res.status(201).json({
+      success: true,
+      logged_to_caretakers: recorded.loggedCount
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

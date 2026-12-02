@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,6 +22,7 @@
       --radius-md: 16px;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
+
     body.dark {
       --bg: #111317;
       --bg-soft: #14171c;
@@ -29,7 +31,13 @@
       --text-muted: #a8a29e;
       --border-subtle: #2b303a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: var(--font-sans);
       background: var(--bg);
@@ -37,12 +45,14 @@
       min-height: 100vh;
       display: flex;
     }
+
     .shell {
       display: grid;
       grid-template-columns: 260px minmax(0, 1fr);
       width: 100%;
       min-height: 100vh;
     }
+
     aside {
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border-subtle);
@@ -51,38 +61,100 @@
       flex-direction: column;
       gap: 24px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #fbbf24, #d97706);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 700; color: #1c1917;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1c1917;
     }
-    .nav { display: flex; flex-direction: column; gap: 6px; }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .nav-link {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px 14px; border-radius: 12px;
-      font-size: 14px; color: var(--text-muted);
-      text-decoration: none; cursor: pointer; transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .nav-link.active { background: var(--accent); color: #1c1917; font-weight: 600; }
-    .nav-link:hover:not(.active) { background: rgba(148, 163, 184, 0.12); color: var(--text-main); }
-    main { display: flex; flex-direction: column; background: var(--bg-soft); width: 100%; overflow-y: auto; }
+
+    .nav-link.active {
+      background: var(--accent);
+      color: #1c1917;
+      font-weight: 600;
+    }
+
+    .nav-link:hover:not(.active) {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-main);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-soft);
+      width: 100%;
+      overflow-y: auto;
+    }
+
     .topbar {
-      height: 68px; padding: 0 32px;
+      height: 68px;
+      padding: 0 32px;
       background: var(--sidebar-bg);
       border-bottom: 1px solid var(--border-subtle);
-      display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
     .theme-toggle {
-      background: transparent; border: 1px solid var(--border-subtle);
-      border-radius: 999px; padding: 6px 14px; cursor: pointer;
-      font-size: 13px; color: var(--text-main);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
     }
-    .content { padding: 32px; max-width: 1200px; margin: 0 auto; width: 100%; }
-    
+
+    .content {
+      padding: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
     /* Welcome banner */
     .patient-header {
       background: linear-gradient(135deg, rgba(217, 119, 6, 0.14), rgba(245, 158, 11, 0.08));
@@ -96,20 +168,35 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    .patient-header h1 { font-size: 24px; font-weight: 700; }
-    .patient-header p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
-    
+
+    .patient-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .patient-header p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
     /* Quick Emergency Section */
     .section-title {
-      font-size: 18px; font-weight: 700; margin-bottom: 14px;
-      display: flex; align-items: center; gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+
     .emergency-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
       margin-bottom: 32px;
     }
+
     .emerg-btn {
       padding: 22px 18px;
       border-radius: var(--radius-md);
@@ -122,25 +209,67 @@
       text-align: center;
       gap: 10px;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     }
+
     .emerg-btn:hover {
       transform: translateY(-4px);
-      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
     }
-    .emerg-btn:active { transform: translateY(0); }
-    .emerg-btn .icon { font-size: 32px; }
-    .emerg-btn .label { font-size: 16px; font-weight: 700; }
-    .emerg-btn .desc { font-size: 12px; color: var(--text-muted); }
 
-    .btn-help { border-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
-    .btn-help .label { color: #dc2626; }
-    .btn-pain { border-color: #f97316; background: rgba(249, 115, 22, 0.08); }
-    .btn-pain .label { color: #ea580c; }
-    .btn-water { border-color: #0284c7; background: rgba(2, 132, 199, 0.08); }
-    .btn-water .label { color: #0284c7; }
-    .btn-toilet { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.08); }
-    .btn-toilet .label { color: #7c3aed; }
+    .emerg-btn:active {
+      transform: translateY(0);
+    }
+
+    .emerg-btn .icon {
+      font-size: 32px;
+    }
+
+    .emerg-btn .label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .emerg-btn .desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-help {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .btn-help .label {
+      color: #dc2626;
+    }
+
+    .btn-pain {
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.08);
+    }
+
+    .btn-pain .label {
+      color: #ea580c;
+    }
+
+    .btn-water {
+      border-color: #0284c7;
+      background: rgba(2, 132, 199, 0.08);
+    }
+
+    .btn-water .label {
+      color: #0284c7;
+    }
+
+    .btn-toilet {
+      border-color: #8b5cf6;
+      background: rgba(139, 92, 246, 0.08);
+    }
+
+    .btn-toilet .label {
+      color: #7c3aed;
+    }
 
     /* Input Modes Section */
     .modes-grid {
@@ -149,6 +278,7 @@
       gap: 18px;
       margin-bottom: 32px;
     }
+
     .mode-card {
       background: var(--sidebar-bg);
       border: 1px solid var(--border-subtle);
@@ -161,19 +291,34 @@
       gap: 12px;
       transition: all 0.2s;
     }
+
     .mode-card:hover {
       border-color: var(--accent);
       transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
     }
+
     .mode-icon {
-      width: 48px; height: 48px; border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
       background: var(--accent-soft);
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 24px;
     }
-    .mode-title { font-size: 17px; font-weight: 600; }
-    .mode-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+    .mode-title {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .mode-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
 
     /* Recent Communication Table */
     .history-card {
@@ -182,20 +327,67 @@
       border-radius: var(--radius-md);
       padding: 22px;
     }
-    .table-responsive { width: 100%; overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
-    th { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12px; text-transform: uppercase; }
-    td { padding: 14px; border-bottom: 1px solid var(--border-subtle); }
-    tr:last-child td { border-bottom: none; }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 12px;
     }
-    .badge-morse { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
-    .badge-predefined { background: rgba(217, 119, 6, 0.18); color: #92400e; }
-    .badge-tap { background: rgba(168, 85, 247, 0.15); color: #9333ea; }
-    .badge-alert { background: rgba(239, 68, 68, 0.2); color: #dc2626; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-morse {
+      background: rgba(59, 130, 246, 0.15);
+      color: #2563eb;
+    }
+
+    .badge-predefined {
+      background: rgba(217, 119, 6, 0.18);
+      color: #92400e;
+    }
+
+    .badge-tap {
+      background: rgba(168, 85, 247, 0.15);
+      color: #9333ea;
+    }
+
+    .badge-alert {
+      background: rgba(239, 68, 68, 0.2);
+      color: #dc2626;
+    }
   </style>
 </head>
+
 <body>
   <div class="shell">
     <aside>
@@ -227,11 +419,13 @@
             <p id="patientSub">Use your camera, screen tap, or quick alerts to express your needs instantly.</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button id="autoScanToggleBtn" onclick="toggleAutoScan()" style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 600; color: inherit;">
+            <button id="autoScanToggleBtn" onclick="toggleAutoScan()"
+              style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 600; color: inherit;">
               🔄 Auto-Scan: OFF
             </button>
             <a href="asepsettingin.html" style="text-decoration:none;">
-              <button style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 500; color: inherit;">
+              <button
+                style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--sidebar-bg); cursor: pointer; font-size: 13px; font-weight: 500; color: inherit;">
                 ⚙️ Calibrate & Accessibility
               </button>
             </a>
@@ -239,13 +433,17 @@
         </div>
 
         <!-- Two-Way Caregiver Confirmation & Reply Banner -->
-        <div id="caregiverReplyBanner" style="display:none; background:rgba(16,185,129,0.12); border:2px solid var(--success); border-radius:14px; padding:16px 20px; margin-bottom:24px; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+        <div id="caregiverReplyBanner"
+          style="display:none; background:rgba(16,185,129,0.12); border:2px solid var(--success); border-radius:14px; padding:16px 20px; margin-bottom:24px; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
           <div>
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--success); letter-spacing:0.04em;">💬 Caregiver Response</div>
+            <div
+              style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--success); letter-spacing:0.04em;">
+              💬 Caregiver Response</div>
             <div id="caregiverReplyText" style="font-size:17px; font-weight:700; margin-top:4px;"></div>
             <div id="caregiverReplyMeta" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
           </div>
-          <button onclick="document.getElementById('caregiverReplyBanner').style.display='none'" style="padding:8px 14px; border-radius:10px; border:1px solid var(--border-subtle); background:var(--sidebar-bg); color:inherit; cursor:pointer; font-weight:600;">
+          <button onclick="document.getElementById('caregiverReplyBanner').style.display='none'"
+            style="padding:8px 14px; border-radius:10px; border:1px solid var(--border-subtle); background:var(--sidebar-bg); color:inherit; cursor:pointer; font-weight:600;">
             Dismiss
           </button>
         </div>
@@ -281,29 +479,34 @@
           <a href="asepcaminput.html" class="mode-card">
             <div class="mode-icon">👁️</div>
             <div class="mode-title">Blink to Speak</div>
-            <div class="mode-desc">Use intentional eye blinks via camera. Real-time Morse code decoding with voice synthesis.</div>
+            <div class="mode-desc">Use intentional eye blinks via camera. Real-time Morse code decoding with voice
+              synthesis.</div>
           </a>
           <a href="pressconvert.html" class="mode-card">
             <div class="mode-icon">👆</div>
             <div class="mode-title">Tap to Speak</div>
-            <div class="mode-desc">Single-button or spacebar tapping. Short/long press translates directly into spoken text.</div>
+            <div class="mode-desc">Single-button or spacebar tapping. Short/long press translates directly into spoken
+              text.</div>
           </a>
           <a href="asepsavedmsg.html" class="mode-card">
             <div class="mode-icon">💾</div>
             <div class="mode-title">Saved Phrases</div>
-            <div class="mode-desc">Pre-recorded messages categorized for emergency, comfort, food, and family communication.</div>
+            <div class="mode-desc">Pre-recorded messages categorized for emergency, comfort, food, and family
+              communication.</div>
           </a>
           <a href="learnmorsecode.html" class="mode-card">
             <div class="mode-icon">📖</div>
             <div class="mode-title">Learn Morse Code</div>
-            <div class="mode-desc">Interactive cheat-sheet and practice guide for letters A–Z, numbers 0–9, and common commands.</div>
+            <div class="mode-desc">Interactive cheat-sheet and practice guide for letters A–Z, numbers 0–9, and common
+              commands.</div>
           </a>
         </div>
 
         <!-- Section 3: Recent Activity Log (Read-only) -->
         <div class="section-title" style="justify-content: space-between;">
           <span>⏱️ My Recent Messages</span>
-          <a href="asephistory.html" style="font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600;">View Full Log →</a>
+          <a href="asephistory.html"
+            style="font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600;">View Full Log →</a>
         </div>
         <div class="history-card">
           <div class="table-responsive">
@@ -318,7 +521,10 @@
                 </tr>
               </thead>
               <tbody id="recentTbody">
-                <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">Loading messages...</td></tr>
+                <tr>
+                  <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">Loading messages...
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -364,7 +570,7 @@
           if (m.method === 'tap') methodBadge = `<span class="badge badge-tap">tap</span>`;
           if (m.method === 'predefined') methodBadge = `<span class="badge badge-predefined">phrase</span>`;
 
-          const alertBadge = m.alert_id 
+          const alertBadge = m.alert_id
             ? `<span class="badge badge-alert">Alert ${m.alert_severity} (${m.alert_status})</span>`
             : `<span style="color:var(--text-muted); font-size:12px;">Delivered</span>`;
 
@@ -409,7 +615,7 @@
           osc.start(ctx.currentTime + idx * 0.14);
           osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
         });
-      } catch {}
+      } catch { }
     }
 
     function showCaregiverReply(reply, speak = true) {
@@ -433,7 +639,7 @@
         if (res.replies && res.replies.length > 0) {
           showCaregiverReply(res.replies[0], false);
         }
-      } catch {}
+      } catch { }
     }
 
     // Send Quick Alert Button Handler (with offline queue support)
@@ -533,4 +739,5 @@
   </script>
   <script src="patient-assist.js"></script>
 </body>
+
 </html>

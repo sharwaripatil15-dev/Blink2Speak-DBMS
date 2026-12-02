@@ -245,6 +245,90 @@ async function runTests() {
     });
     assert(sseOk, 'SSE GET /events/stream connects and emits initial connected event');
 
+    // 9. Caretaker Notify Button & Patient Speech Attempt Log
+    console.log('\n[TEST 9] Verifying Caretaker Notify toggle & Speech/Attempt Log...');
+    const notifyOnRes = await request('/caregivers/notify-status', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${caregiverToken}` },
+      body: { enabled: true }
+    });
+    assert(notifyOnRes.status === 200 && notifyOnRes.body.enabled === true, 'Caregiver PUT /caregivers/notify-status turns Notify ON');
+
+    const attemptId = 'test_attempt_' + Date.now();
+    const attempt1 = await request('/messages/attempt', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { attempt_id: attemptId, message_text: 'HEL', morse_pattern: '.... . .-..', method: 'morse' }
+    });
+    assert(attempt1.status === 201 && attempt1.body.logged_to_caretakers > 0, 'Patient POST /messages/attempt logs partial speech when Notify is ON');
+
+    const attempt2 = await request('/messages/attempt', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { attempt_id: attemptId, message_text: 'HELLO', morse_pattern: '.... . .-.. .-.. ---', method: 'morse' }
+    });
+    assert(attempt2.status === 201, 'Patient POST /messages/attempt updates active attempt');
+
+    const logWhenOn = await request('/caregivers/speech-log', {
+      headers: { Authorization: `Bearer ${caregiverToken}` }
+    });
+    const matchingAttempts = (logWhenOn.body.data || []).filter(e => e.attempt_id === attemptId);
+    assert(
+      logWhenOn.status === 200 && matchingAttempts.length === 1 && matchingAttempts[0].message_text === 'HELLO' && matchingAttempts[0].status === 'trying',
+      'Caregiver GET /caregivers/speech-log reflects updated live attempt without duplicate rows'
+    );
+
+    const spokenAttempt = await request('/messages', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { attempt_id: attemptId, message_text: 'HELLO NURSE', method: 'morse' }
+    });
+    assert(spokenAttempt.status === 201, 'Patient finalizes message with attempt_id');
+
+    const logAfterSpoken = await request('/caregivers/speech-log', {
+      headers: { Authorization: `Bearer ${caregiverToken}` }
+    });
+    const finalizedMatch = (logAfterSpoken.body.data || []).find(e => e.attempt_id === attemptId);
+    assert(
+      finalizedMatch && finalizedMatch.status === 'spoken' && finalizedMatch.message_text === 'HELLO NURSE',
+      'Active attempt transitions cleanly to spoken in Caretaker Log'
+    );
+
+    // Turn Notify OFF -> new attempts/messages must NOT enter Caretaker Log
+    const notifyOffRes = await request('/caregivers/notify-status', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${caregiverToken}` },
+      body: { enabled: false }
+    });
+    assert(notifyOffRes.status === 200 && notifyOffRes.body.enabled === false, 'Caregiver PUT /caregivers/notify-status turns Notify OFF');
+
+    const offAttemptId = 'test_off_' + Date.now();
+    await request('/messages/attempt', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { attempt_id: offAttemptId, message_text: 'SHOULD NOT LOG', method: 'tap' }
+    });
+    await request('/messages', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${patientToken}` },
+      body: { attempt_id: offAttemptId, message_text: 'HIDDEN WHEN NOTIFY OFF', method: 'tap' }
+    });
+
+    const logWhenOff = await request('/caregivers/speech-log', {
+      headers: { Authorization: `Bearer ${caregiverToken}` }
+    });
+    const leakedEntry = (logWhenOff.body.data || []).find(
+      e => e.attempt_id === offAttemptId || e.message_text === 'HIDDEN WHEN NOTIFY OFF' || e.message_text === 'SHOULD NOT LOG'
+    );
+    assert(!leakedEntry, 'Patient speech & attempts are NOT added to Caretaker Log when Notify is OFF');
+
+    // Restore Notify ON
+    await request('/caregivers/notify-status', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${caregiverToken}` },
+      body: { enabled: true }
+    });
+
     console.log(`\n========================================`);
     console.log(`TEST SUMMARY: ${passed} Passed, ${failed} Failed`);
     console.log(`========================================\n`);

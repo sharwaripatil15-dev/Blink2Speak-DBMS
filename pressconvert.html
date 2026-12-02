@@ -377,12 +377,56 @@ const map={
 };
 
 let current="",result="",pauseTimer=null;
+let tapAttemptId = 'tap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+let tapAttemptTimer = null;
+let lastTapAttemptSig = '';
+
+function nextTapAttemptId() {
+  return 'tap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function scheduleTapAttemptReport(immediate = false) {
+  if (tapAttemptTimer) clearTimeout(tapAttemptTimer);
+  const sendNow = () => {
+    const cleanText = result.trim();
+    const cleanMorse = current.trim();
+    if (!cleanText && !cleanMorse) return;
+    const sig = `${cleanText}|${cleanMorse}`;
+    if (sig === lastTapAttemptSig) return;
+    lastTapAttemptSig = sig;
+    if (typeof reportSpeechAttempt === 'function') {
+      reportSpeechAttempt({
+        attempt_id: tapAttemptId,
+        message_text: cleanText,
+        morse_pattern: cleanMorse,
+        method: 'tap'
+      });
+    }
+  };
+  if (immediate) sendNow();
+  else tapAttemptTimer = setTimeout(sendNow, 650);
+}
+
+window.addEventListener('pagehide', () => {
+  const cleanText = result.trim();
+  const cleanMorse = current.trim();
+  if ((cleanText || cleanMorse) && `${cleanText}|${cleanMorse}` !== lastTapAttemptSig && typeof reportSpeechAttempt === 'function') {
+    reportSpeechAttempt({
+      attempt_id: tapAttemptId,
+      message_text: cleanText,
+      morse_pattern: cleanMorse,
+      method: 'tap',
+      keepalive: true
+    });
+  }
+});
 
 async function addSymbol(s){
   clearTimeout(pauseTimer);
   await beep(s==="."?120:360);
   current+=s;
   update();
+  scheduleTapAttemptReport(false);
   detectPause();
 }
 
@@ -394,6 +438,7 @@ function detectPause(){
       speak(l);
       current="";
       update();
+      scheduleTapAttemptReport(true);
     }
     pauseTimer=setTimeout(()=>{
       if(result&&!result.endsWith(" ")){
@@ -438,6 +483,8 @@ function clearAll(){
   clearTimeout(pauseTimer);
   current="";
   result="";
+  tapAttemptId = nextTapAttemptId();
+  lastTapAttemptSig = '';
   update();
 }
 
@@ -473,10 +520,18 @@ async function speakAndSaveDb() {
   if (!text) return;
   speak(text);
 
+  const attemptToClose = tapAttemptId;
+  const morseSnapshot = current.trim() || null;
+  tapAttemptId = nextTapAttemptId();
+  lastTapAttemptSig = '';
+  if (tapAttemptTimer) clearTimeout(tapAttemptTimer);
+
   try {
     const res = await sendMessageWithOfflineSupport({
       message_text: text,
-      method: 'tap'
+      method: 'tap',
+      attempt_id: attemptToClose,
+      morse_pattern: morseSnapshot
     });
     if (res.offlineQueued) {
       return;

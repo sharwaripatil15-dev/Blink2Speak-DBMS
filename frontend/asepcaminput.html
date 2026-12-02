@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <title>Blink2Speak – Communicate</title>
@@ -27,16 +28,16 @@
     }
 
     /* DARK THEME OVERRIDES */
-   body.dark {
-  --bg: #111317;
-  --bg-elevated: #181b21;
-  --bg-elevated-soft: #14171c;
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.16);
-  --text-main: #f5f2eb;
-  --text-muted: #a8a29e;
-  --border-subtle: #2b303a;
-}
+    body.dark {
+      --bg: #111317;
+      --bg-elevated: #181b21;
+      --bg-elevated-soft: #14171c;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --text-main: #f5f2eb;
+      --text-muted: #a8a29e;
+      --border-subtle: #2b303a;
+    }
 
     * {
       box-sizing: border-box;
@@ -64,6 +65,7 @@
       .shell {
         grid-template-columns: minmax(0, 1fr);
       }
+
       aside {
         display: none;
       }
@@ -707,6 +709,7 @@
         flex-direction: column;
         align-items: flex-start;
       }
+
       .shortcut-action {
         text-align: left;
         padding-left: 12px;
@@ -714,6 +717,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="shell">
     <aside>
@@ -793,7 +797,8 @@
           </div>
 
           <div class="camera-shell">
-            <video id="video" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
+            <video id="video" autoplay muted playsinline
+              style="width:100%; height:100%; object-fit:cover; display:none;"></video>
             <canvas id="overlay" style="position:absolute; inset:0;"></canvas>
             <button id="startCamBtn" class="primary-btn">Start Camera</button>
             <div class="blinks-counter" id="blinkCount">Blinks: 0</div>
@@ -826,7 +831,8 @@
 
           <!-- Live Predictive Word & Phrase Bar -->
           <div style="margin-top: 10px;">
-            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px; display:flex; justify-content:space-between;">
+            <div
+              style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px; display:flex; justify-content:space-between;">
               <span>✨ Smart Predictions (Tap or press 1 / 2 / 3)</span>
             </div>
             <div id="predictiveBar" style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -865,7 +871,8 @@
             <div class="card-subtitle">Click any letter/number to hear its morse code sound</div>
           </div>
         </div>
-        <div id="morseReference" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 10px;">
+        <div id="morseReference"
+          style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 10px;">
           <!-- Morse code reference will be inserted here -->
         </div>
       </section>
@@ -879,11 +886,16 @@
           </li>
           <li class="how-step">
             <div class="how-index">2</div>
-            <div class="how-text">Short blink (&lt; 500 ms) = dot (.), long blink (500-2000 ms) = dash (-). <strong>Wink either eye (300-800ms) to erase single character.</strong> 2s close = erase whole word. <strong>Morse "SOS" (... --- ...) = emergency help.</strong> 8s close = pause/resume. <strong>Alternate winks (L-R-L-R) = clear all.</strong></div>
+            <div class="how-text">Short blink (&lt; 500 ms) = dot (.), long blink (500-2000 ms) = dash (-). <strong>Wink
+                either eye (300-800ms) to erase single character.</strong> 2s close = erase whole word. <strong>Morse
+                "SOS" (... --- ...) = emergency help.</strong> 8s close = pause/resume. <strong>Alternate winks
+                (L-R-L-R) = clear all.</strong></div>
           </li>
           <li class="how-step">
             <div class="how-index">3</div>
-            <div class="how-text">Wait 1.5 s to confirm a character, 4 s (eyes open, no blinks) for word completion with <strong>auto-correction</strong> & auto-speech. 6 s pause repeats entire sentence.</div>
+            <div class="how-text">Wait 1.5 s to confirm a character, 4 s (eyes open, no blinks) for word completion with
+              <strong>auto-correction</strong> & auto-speech. 6 s pause repeats entire sentence.
+            </div>
           </li>
           <li class="how-step">
             <div class="how-index">4</div>
@@ -900,7 +912,7 @@
           </div>
         </div>
         <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px;">
-          
+
           <div class="shortcut-section">
             <div class="shortcut-category">📝 Input Shortcuts</div>
             <div class="shortcut-list">
@@ -1001,11 +1013,16 @@
           </li>
           <li class="how-step">
             <div class="how-index">2</div>
-            <div class="how-text">Short blink (&lt; 500 ms) = dot (.), long blink (500-2000 ms) = dash (-). <strong>Wink either eye (300-800ms) to erase single character.</strong> 2s close = erase whole word. <strong>Morse "SOS" (... --- ...) = emergency help.</strong> 8s close = pause/resume. <strong>Alternate winks (L-R-L-R) = clear all.</strong></div>
+            <div class="how-text">Short blink (&lt; 500 ms) = dot (.), long blink (500-2000 ms) = dash (-). <strong>Wink
+                either eye (300-800ms) to erase single character.</strong> 2s close = erase whole word. <strong>Morse
+                "SOS" (... --- ...) = emergency help.</strong> 8s close = pause/resume. <strong>Alternate winks
+                (L-R-L-R) = clear all.</strong></div>
           </li>
           <li class="how-step">
             <div class="how-index">3</div>
-            <div class="how-text">Wait 1.5 s to confirm a character, 4 s (eyes open, no blinks) for word completion with <strong>auto-correction</strong> & auto-speech. 6 s pause repeats entire sentence.</div>
+            <div class="how-text">Wait 1.5 s to confirm a character, 4 s (eyes open, no blinks) for word completion with
+              <strong>auto-correction</strong> & auto-speech. 6 s pause repeats entire sentence.
+            </div>
           </li>
           <li class="how-step">
             <div class="how-index">4</div>
@@ -1090,7 +1107,7 @@
     }
 
     const userSettings = loadUserSettings();
-    
+
     // Sync backend settings if available
     (async function syncBackendSettings() {
       try {
@@ -1100,7 +1117,7 @@
           if (res.data.voice_type) userSettings.voice = res.data.voice_type;
           if (res.data.speech_speed) userSettings.speed = parseFloat(res.data.speech_speed);
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
 
     // Camera Stream Lifecycle Management
@@ -1109,15 +1126,15 @@
 
     function stopCamera() {
       if (activeMediaStream) {
-        activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+        activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
         activeMediaStream = null;
       }
       if (video && video.srcObject) {
-        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch(e){}
+        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (e) { }
         video.srcObject = null;
       }
       if (activeCamInstance) {
-        try { activeCamInstance.stop(); } catch(e){}
+        try { activeCamInstance.stop(); } catch (e) { }
         activeCamInstance = null;
       }
     }
@@ -1125,7 +1142,7 @@
     window.addEventListener('pagehide', stopCamera);
     // ==========================================================
 
-    
+
     const video = document.getElementById("video");
     const canvas = document.getElementById("overlay");
     const ctx = canvas.getContext("2d");
@@ -1205,9 +1222,9 @@
     // Auto-correct word
     function autoCorrectWord(word) {
       if (!word || word.length === 0) return word;
-      
+
       const upperWord = word.toUpperCase();
-      
+
       // If word exists in dictionary, return it as-is (already correct)
       if (commonWords.includes(upperWord)) {
         console.log("Word found in dictionary:", word);
@@ -1227,11 +1244,11 @@
 
       for (const dictWord of commonWords) {
         const distance = levenshteinDistance(upperWord, dictWord);
-        
+
         // Only suggest if distance is exactly 1 (single character error)
         // and word length is similar (within 1 character)
         const lengthDiff = Math.abs(word.length - dictWord.length);
-        
+
         if (distance === 1 && lengthDiff <= 1 && distance < minDistance) {
           minDistance = distance;
           closestWord = dictWord;
@@ -1268,12 +1285,12 @@
     function populateMorseReference() {
       const container = document.getElementById("morseReference");
       const entries = [];
-      
+
       // Create entries array from MORSE_TABLE
       for (const [code, letter] of Object.entries(MORSE_TABLE)) {
         entries.push({ letter, code });
       }
-      
+
       // Sort: A-Z first, then 0-9
       entries.sort((a, b) => {
         const aIsNumber = !isNaN(a.letter);
@@ -1282,7 +1299,7 @@
         if (!aIsNumber && bIsNumber) return -1;
         return a.letter.localeCompare(b.letter);
       });
-      
+
       // Create HTML for each entry
       entries.forEach(({ letter, code }) => {
         const item = document.createElement("div");
@@ -1291,12 +1308,12 @@
           <div class="morse-letter">${letter}</div>
           <div class="morse-code">${code}</div>
         `;
-        
+
         // Add click event to play morse code sound
         item.addEventListener("click", () => {
           playMorseSequence(code);
         });
-        
+
         container.appendChild(item);
       });
     }
@@ -1307,10 +1324,10 @@
       const dotDuration = 150;
       const dashDuration = 450;
       const symbolGap = 150;
-      
+
       for (let i = 0; i < code.length; i++) {
         const symbol = code[i];
-        
+
         if (symbol === '.') {
           setTimeout(() => beepDot(), delay);
           delay += dotDuration + symbolGap;
@@ -1348,55 +1365,55 @@
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const oscillator = audioCtx.createOscillator();
       const gainNode = audioCtx.createGain();
-      
+
       oscillator.connect(gainNode);
       gainNode.connect(audioCtx.destination);
-      
+
       oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
-      
+
       gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
       gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-      
+
       oscillator.start();
       oscillator.stop(audioCtx.currentTime + duration);
     }
 
- function beepDot() { 
-  if (userSettings.clickSound) playBeep(0.08, 800); 
-}
-function beepDash() { 
-  if (userSettings.clickSound) playBeep(0.25, 500); 
-}
-function beepBackspace() { 
-  if (userSettings.clickSound) {
-    playBeep(0.1, 1000);
-    setTimeout(() => playBeep(0.1, 1000), 120);
-  }
-}
-function beepWordComplete() { 
-  if (userSettings.clickSound) playBeep(0.15, 650); 
-}
-function beepEmergency() {
-  if (userSettings.clickSound) {
-    playBeep(0.15, 1400);
-    setTimeout(() => playBeep(0.15, 1400), 180);
-    setTimeout(() => playBeep(0.15, 1400), 360);
-  }
-}
-function beepClearAll() {
-  if (userSettings.clickSound) {
-    playBeep(0.2, 600);
-    setTimeout(() => playBeep(0.2, 800), 150);
-    setTimeout(() => playBeep(0.2, 1000), 300);
-  }
-}
-function beepPause() { 
-  if (userSettings.clickSound) playBeep(0.3, 400); 
-}
-function beepResume() { 
-  if (userSettings.clickSound) playBeep(0.2, 700); 
-}
+    function beepDot() {
+      if (userSettings.clickSound) playBeep(0.08, 800);
+    }
+    function beepDash() {
+      if (userSettings.clickSound) playBeep(0.25, 500);
+    }
+    function beepBackspace() {
+      if (userSettings.clickSound) {
+        playBeep(0.1, 1000);
+        setTimeout(() => playBeep(0.1, 1000), 120);
+      }
+    }
+    function beepWordComplete() {
+      if (userSettings.clickSound) playBeep(0.15, 650);
+    }
+    function beepEmergency() {
+      if (userSettings.clickSound) {
+        playBeep(0.15, 1400);
+        setTimeout(() => playBeep(0.15, 1400), 180);
+        setTimeout(() => playBeep(0.15, 1400), 360);
+      }
+    }
+    function beepClearAll() {
+      if (userSettings.clickSound) {
+        playBeep(0.2, 600);
+        setTimeout(() => playBeep(0.2, 800), 150);
+        setTimeout(() => playBeep(0.2, 1000), 300);
+      }
+    }
+    function beepPause() {
+      if (userSettings.clickSound) playBeep(0.3, 400);
+    }
+    function beepResume() {
+      if (userSettings.clickSound) playBeep(0.2, 700);
+    }
     function beepWordComplete() { playBeep(0.15, 650); }
     function beepEmergency() {
       playBeep(0.15, 1400);
@@ -1423,7 +1440,7 @@ function beepResume() {
         if (res.phrases && res.phrases.length) {
           personalizedPhrases = [...new Set([...res.phrases, ...personalizedPhrases])];
         }
-      } catch {}
+      } catch { }
       renderPredictions();
     }
 
@@ -1486,7 +1503,7 @@ function beepResume() {
         const res = await apiRequest('/morse/shortcuts');
         customShortcuts = res.data || [];
         renderPredictions();
-      } catch {}
+      } catch { }
     }
     loadCustomShortcuts();
     loadPersonalizedSuggestions();
@@ -1504,7 +1521,7 @@ function beepResume() {
         if (c !== "") text += MORSE_TABLE[c] || "";
       });
       currentWord = text;
-      
+
       // Check for SOS pattern (... --- ...)
       const morseSequence = morseBuffer.trim().replace(/\s+/g, ' ');
       if (morseSequence === "... --- ...") {
@@ -1537,7 +1554,7 @@ function beepResume() {
         saveToHistory(matchedShortcut.phrase);
         return;
       }
-      
+
       updateDisplay();
     }
 
@@ -1554,26 +1571,26 @@ function beepResume() {
 
     faceMesh.onResults(onResults);
 
-  startBtn.onclick = async() => {
-  try {
-    // Check if detection is disabled in settings
-    const currentSettings = loadUserSettings();
-    if (!currentSettings.detectionEnabled) {
-      const enable = confirm("Detection is disabled in Settings. Enable it now?");
-      if (enable) {
-        currentSettings.detectionEnabled = true;
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings));
-        location.reload(); // Reload to apply settings
-      } else {
-        return;
-      }
-    }
-    
-    video.style.display = "block";
-    startBtn.style.display = "none";
-    statusBadge.textContent = "Active";
-    await startBackendSession();
-    saveToHistory("📹 Camera Started");
+    startBtn.onclick = async () => {
+      try {
+        // Check if detection is disabled in settings
+        const currentSettings = loadUserSettings();
+        if (!currentSettings.detectionEnabled) {
+          const enable = confirm("Detection is disabled in Settings. Enable it now?");
+          if (enable) {
+            currentSettings.detectionEnabled = true;
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings));
+            location.reload(); // Reload to apply settings
+          } else {
+            return;
+          }
+        }
+
+        video.style.display = "block";
+        startBtn.style.display = "none";
+        statusBadge.textContent = "Active";
+        await startBackendSession();
+        saveToHistory("📹 Camera Started");
 
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
@@ -1627,7 +1644,7 @@ function beepResume() {
           badge.textContent = "☀️ Good Lighting";
           badge.style.borderColor = "#10b981";
         }
-      } catch {}
+      } catch { }
     }
 
     function onResults(results) {
@@ -1670,7 +1687,7 @@ function beepResume() {
       } else if (leftEyeClosedTime && isBothOpen) {
         const duration = now - leftEyeClosedTime;
         leftEyeClosedTime = null;
-        
+
         if (duration >= 300 && duration <= 800 && !isDetectionPaused) {
           // Track wink sequence for clear all pattern (L-R-L-R)
           if (now - lastWinkTime < 2000) {
@@ -1679,10 +1696,10 @@ function beepResume() {
             winkSequence = ['L'];
           }
           lastWinkTime = now;
-          
+
           // Check for alternating pattern L-R-L-R
-          if (winkSequence.length >= 4 && 
-              winkSequence.slice(-4).join('') === "LRLR") {
+          if (winkSequence.length >= 4 &&
+            winkSequence.slice(-4).join('') === "LRLR") {
             console.log("CLEAR ALL: L-R-L-R pattern detected!");
             decodedText = "";
             currentWord = "";
@@ -1695,7 +1712,7 @@ function beepResume() {
             blinkCounterEl.textContent = `Blinks: ${blinkCount}`;
             return;
           }
-          
+
           // Erase single character
           if (currentWord.length > 0) {
             currentWord = currentWord.slice(0, -1);
@@ -1723,7 +1740,7 @@ function beepResume() {
       } else if (rightEyeClosedTime && isBothOpen) {
         const duration = now - rightEyeClosedTime;
         rightEyeClosedTime = null;
-        
+
         if (duration >= 300 && duration <= 800 && !isDetectionPaused) {
           // Track wink sequence for clear all pattern (L-R-L-R)
           if (now - lastWinkTime < 2000) {
@@ -1732,10 +1749,10 @@ function beepResume() {
             winkSequence = ['R'];
           }
           lastWinkTime = now;
-          
+
           // Check for alternating pattern L-R-L-R
-          if (winkSequence.length >= 4 && 
-              winkSequence.slice(-4).join('') === "LRLR") {
+          if (winkSequence.length >= 4 &&
+            winkSequence.slice(-4).join('') === "LRLR") {
             console.log("CLEAR ALL: L-R-L-R pattern detected!");
             decodedText = "";
             currentWord = "";
@@ -1748,7 +1765,7 @@ function beepResume() {
             blinkCounterEl.textContent = `Blinks: ${blinkCount}`;
             return;
           }
-          
+
           // Erase single character
           if (currentWord.length > 0) {
             currentWord = currentWord.slice(0, -1);
@@ -1774,7 +1791,7 @@ function beepResume() {
           eyeClosedTime = now;
           statusInd.textContent = "👁️ Eyes closed";
         }
-        
+
         // Check for 8 second pause/resume
         const closedDuration = now - eyeClosedTime;
         if (closedDuration >= 8000 && !isProcessingBackspace) {
@@ -1797,7 +1814,7 @@ function beepResume() {
         }
       } else {
         statusInd.textContent = isDetectionPaused ? "⏸️ Detection Paused" : "👁️ Eyes open";
-        
+
         if (eyeClosedTime && !isProcessingBackspace && !isDetectionPaused) {
           const duration = now - eyeClosedTime;
           eyeClosedTime = null;
@@ -1812,7 +1829,7 @@ function beepResume() {
           // 2 second close = erase whole current word (or previous word if current is empty)
           if (duration >= 2000 && duration < 8000) {
             isProcessingBackspace = true;
-            
+
             if (currentWord.length > 0) {
               console.log("Erasing current word:", currentWord);
               currentWord = "";
@@ -1824,25 +1841,25 @@ function beepResume() {
               words.pop();
               decodedText = words.length > 0 ? words.join(" ") + " " : "";
             }
-            
+
             morseInput.value = morseBuffer;
             updateDisplay();
             beepBackspace();
-            
+
             setTimeout(() => { isProcessingBackspace = false; }, 500);
             lastBlinkTime = now;
-            
-            } else if (duration < userSettings.minDuration) {
-  if (userSettings.clickSound) beepDot();
-  morseBuffer += ".";
-  morseInput.value = morseBuffer;
-  lastBlinkTime = now;
-  wordCompleted = false;
-  lastSentenceSpeak = now;
-  
-} else if (duration < 2000) {
-  if (userSettings.clickSound) beepDash();
-  morseBuffer += "-";
+
+          } else if (duration < userSettings.minDuration) {
+            if (userSettings.clickSound) beepDot();
+            morseBuffer += ".";
+            morseInput.value = morseBuffer;
+            lastBlinkTime = now;
+            wordCompleted = false;
+            lastSentenceSpeak = now;
+
+          } else if (duration < 2000) {
+            if (userSettings.clickSound) beepDash();
+            morseBuffer += "-";
             morseInput.value = morseBuffer;
             lastBlinkTime = now;
             wordCompleted = false;
@@ -1852,8 +1869,8 @@ function beepResume() {
       }
 
       // Character decoding (1.5s after last blink) - SKIP IF PAUSED
-      if (!isDetectionPaused && morseBuffer && !morseBuffer.endsWith(" ") && 
-          now - lastBlinkTime > 1500 && ear >= BLINK_THRESHOLD) {
+      if (!isDetectionPaused && morseBuffer && !morseBuffer.endsWith(" ") &&
+        now - lastBlinkTime > 1500 && ear >= BLINK_THRESHOLD) {
         morseBuffer += " ";
         decodeMorseBuffer();
         wordCompleted = false;
@@ -1862,28 +1879,28 @@ function beepResume() {
 
       // Word completion (4s after last blink with eyes open) - SKIP IF PAUSED
       const timeSinceLastBlink = now - lastBlinkTime;
-      
+
       if (!isDetectionPaused && currentWord && currentWord.trim().length > 0 && !wordCompleted &&
-          timeSinceLastBlink > 4000 && ear >= BLINK_THRESHOLD) {
-        
+        timeSinceLastBlink > 4000 && ear >= BLINK_THRESHOLD) {
+
         console.log("=== WORD COMPLETION ===");
         console.log("Time since last blink:", timeSinceLastBlink);
         console.log("Current word (before correction):", currentWord);
-        
+
         wordCompleted = true;
-        
+
         // Auto-correct the word before adding
         const correctedWord = autoCorrectWord(currentWord);
-        
+
         if (correctedWord !== currentWord) {
           console.log("Word corrected:", currentWord, "→", correctedWord);
           // Play different beep for correction
           playBeep(0.12, 900);
           setTimeout(() => playBeep(0.12, 900), 150);
         }
-        
+
         console.log("Decoded text before:", decodedText);
-        
+
         // Add corrected word to decoded text with space
         decodedText = decodedText.trim();
         if (decodedText.length > 0) {
@@ -1891,41 +1908,41 @@ function beepResume() {
         } else {
           decodedText = correctedWord;
         }
-        
+
         console.log("Decoded text after:", decodedText);
         console.log("Speaking word:", correctedWord);
-        
+
         // Speak the corrected word (single invocation)
         speakText(correctedWord);
-        
+
         // AUTO-SAVE TO HISTORY
         saveToHistory(correctedWord);
-        
+
         beepWordComplete();
-        
+
         // Reset for next word
         currentWord = "";
         morseBuffer = "";
         morseInput.value = "";
         updateDisplay();
-        
+
         lastBlinkTime = now;
         lastSentenceSpeak = now;
-        
+
         console.log("=== WORD COMPLETION DONE ===");
       }
 
       // Sentence repeat (6s pause after complete sentence) - SKIP IF PAUSED
       const timeSinceLastActivity = now - lastSentenceSpeak;
-      
-      if (!isDetectionPaused && decodedText.trim().length > 0 && timeSinceLastActivity > 6000 && 
-          !currentWord && ear >= BLINK_THRESHOLD) {
+
+      if (!isDetectionPaused && decodedText.trim().length > 0 && timeSinceLastActivity > 6000 &&
+        !currentWord && ear >= BLINK_THRESHOLD) {
         console.log("=== SENTENCE REPEAT ===");
         console.log("Speaking entire sentence:", decodedText.trim());
-        
+
         speakText(decodedText.trim());
         playBeep(0.2, 700);
-        
+
         lastSentenceSpeak = now;
       }
     }
@@ -1942,7 +1959,7 @@ function beepResume() {
           window.B2S_SESSION_ID = currentSessionId;
           console.log("✅ DBMS Session initialized ID:", currentSessionId);
         }
-      } catch(e) {
+      } catch (e) {
         console.warn("Guest session without DB login");
       }
     }
@@ -1950,13 +1967,13 @@ function beepResume() {
     async function saveToHistory(messageText) {
       if (!messageText || !messageText.trim()) return;
       const clean = messageText.trim();
-      
+
       // 1. Local cache fallback
       try {
         const existingHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
         existingHistory.unshift({ text: clean, timestamp: Date.now() });
         localStorage.setItem(HISTORY_KEY, JSON.stringify(existingHistory.slice(0, 50)));
-      } catch (e) {}
+      } catch (e) { }
 
       // 2. Real Backend Database INSERT into Message_History (with offline queue fallback)
       try {
@@ -1988,65 +2005,65 @@ function beepResume() {
     speechSynthesis.onvoiceschanged = loadVoices;
     loadVoices();
 
- function speakText (text) {
-  if (!text || !text.trim()) return;
-  speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text.trim());
-  if (selectedVoice) utter.voice = selectedVoice;
-  
-  // Apply voice style & calibrated speed from settings
-  const baseRate = userSettings.speed || 0.9;
-  if (userSettings.voice === "calm") {
-    utter.rate = baseRate * 0.95;
-    utter.pitch = 0.95;
-  } else if (userSettings.voice === "bright") {
-    utter.rate = baseRate * 1.05;
-    utter.pitch = 1.15;
-  } else if (userSettings.voice === "robotic") {
-    utter.rate = baseRate * 0.85;
-    utter.pitch = 0.85;
-  } else {
-    utter.rate = baseRate;
-  }
-  
-  // Apply volume from settings (0-100 to 0-1)
-  utter.volume = (userSettings.volume || 80) / 100;
-  utter.lang = userSettings.language || (typeof getPreferredSpeechLang === 'function' ? getPreferredSpeechLang() : "en-IN");
-  speechSynthesis.speak(utter);
-}
+    function speakText(text) {
+      if (!text || !text.trim()) return;
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.trim());
+      if (selectedVoice) utter.voice = selectedVoice;
+
+      // Apply voice style & calibrated speed from settings
+      const baseRate = userSettings.speed || 0.9;
+      if (userSettings.voice === "calm") {
+        utter.rate = baseRate * 0.95;
+        utter.pitch = 0.95;
+      } else if (userSettings.voice === "bright") {
+        utter.rate = baseRate * 1.05;
+        utter.pitch = 1.15;
+      } else if (userSettings.voice === "robotic") {
+        utter.rate = baseRate * 0.85;
+        utter.pitch = 0.85;
+      } else {
+        utter.rate = baseRate;
+      }
+
+      // Apply volume from settings (0-100 to 0-1)
+      utter.volume = (userSettings.volume || 80) / 100;
+      utter.lang = userSettings.language || (typeof getPreferredSpeechLang === 'function' ? getPreferredSpeechLang() : "en-IN");
+      speechSynthesis.speak(utter);
+    }
 
     document.getElementById("speakBtn").onclick = () => {
-  const fullText = (decodedText + currentWord).trim();
-  speakText(fullText);
-  
-  // AUTO-SAVE TO HISTORY
-  if (fullText) {
-    saveToHistory(fullText);
-  }
-};
+      const fullText = (decodedText + currentWord).trim();
+      speakText(fullText);
 
-document.getElementById("saveBtn").onclick = () => {
-  const fullText = (decodedText + currentWord).trim();
-  if (!fullText) {
-    alert("No message to save!");
-    return;
-  }
-  
-  // Save to saved messages
-  const savedMessages = JSON.parse(localStorage.getItem("eyev_saved_messages") || "[]");
-  savedMessages.push({
-    text: fullText,
-    timestamp: new Date().toISOString(),
-    date: new Date().toLocaleDateString("en-IN"),
-    time: new Date().toLocaleTimeString("en-IN")
-  });
-  localStorage.setItem("eyev_saved_messages", JSON.stringify(savedMessages));
-  
-  // ALSO SAVE TO HISTORY
-  saveToHistory(fullText);
-  
-  alert("Message saved successfully!");
-};
+      // AUTO-SAVE TO HISTORY
+      if (fullText) {
+        saveToHistory(fullText);
+      }
+    };
+
+    document.getElementById("saveBtn").onclick = () => {
+      const fullText = (decodedText + currentWord).trim();
+      if (!fullText) {
+        alert("No message to save!");
+        return;
+      }
+
+      // Save to saved messages
+      const savedMessages = JSON.parse(localStorage.getItem("eyev_saved_messages") || "[]");
+      savedMessages.push({
+        text: fullText,
+        timestamp: new Date().toISOString(),
+        date: new Date().toLocaleDateString("en-IN"),
+        time: new Date().toLocaleTimeString("en-IN")
+      });
+      localStorage.setItem("eyev_saved_messages", JSON.stringify(savedMessages));
+
+      // ALSO SAVE TO HISTORY
+      saveToHistory(fullText);
+
+      alert("Message saved successfully!");
+    };
 
     document.getElementById("clearBtn").onclick = () => {
       decodedText = "";
@@ -2079,21 +2096,22 @@ document.getElementById("saveBtn").onclick = () => {
       beepBackspace();
     };
 
-document.querySelectorAll(".phrase-btn").forEach(btn => {
-  btn.onclick = () => {
-    const phrase = btn.textContent;
-    if (decodedText && !decodedText.endsWith(" ")) {
-      decodedText += " ";
-    }
-    decodedText += phrase + " ";
-    updateDisplay();
-    speakText(phrase);
-    
-    // AUTO-SAVE TO HISTORY
-    saveToHistory(phrase);
-  };
-});
+    document.querySelectorAll(".phrase-btn").forEach(btn => {
+      btn.onclick = () => {
+        const phrase = btn.textContent;
+        if (decodedText && !decodedText.endsWith(" ")) {
+          decodedText += " ";
+        }
+        decodedText += phrase + " ";
+        updateDisplay();
+        speakText(phrase);
+
+        // AUTO-SAVE TO HISTORY
+        saveToHistory(phrase);
+      };
+    });
   </script>
   <script src="patient-assist.js" data-inactivity="true"></script>
 </body>
+
 </html>

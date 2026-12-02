@@ -1,7 +1,114 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const realtime = require('../realtime');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
+
+// GET /api/caregivers/notify-status - Get caregiver Notify toggle state
+router.get('/notify-status', authenticateToken, authorizeRoles('Caregiver', 'Admin', 'Doctor'), (req, res) => {
+  res.json({
+    success: true,
+    enabled: realtime.isNotifyEnabled(req.user.user_id)
+  });
+});
+
+// PUT /api/caregivers/notify-status - Toggle caregiver Notify state ON/OFF
+router.put('/notify-status', authenticateToken, authorizeRoles('Caregiver', 'Admin', 'Doctor'), (req, res) => {
+  const enabled = Boolean(req.body && req.body.enabled);
+  const updated = realtime.setNotifyEnabled(req.user.user_id, enabled);
+  res.json({
+    success: true,
+    enabled: updated,
+    message: updated ? 'Caretaker notifications turned ON.' : 'Caretaker notifications turned OFF.'
+  });
+});
+
+// GET /api/caregivers/speech-log - Live & Notify-captured patient speech & attempts log
+router.get('/speech-log', authenticateToken, authorizeRoles('Caregiver', 'Admin', 'Doctor'), async (req, res) => {
+  try {
+    const userId = req.user.user_id;
+
+    if (!realtime.isLogInitialized(userId)) {
+      let seedRows = [];
+      if (req.user.role === 'Caregiver') {
+        let caregiverId = req.user.caregiver_id;
+        if (!caregiverId) {
+          const cg = await db.query('SELECT caregiver_id FROM Caregiver WHERE user_id = ?', [userId]);
+          if (cg.length > 0) caregiverId = cg[0].caregiver_id;
+        }
+        const rows = await db.query(`
+          SELECT mh.history_id, mh.patient_id, p.name AS patient_name, mh.message_text, mh.method, mh.timestamp,
+                 a.alert_id, a.severity AS alert_severity, a.status AS alert_status
+          FROM Message_History mh
+          JOIN Patient p ON mh.patient_id = p.patient_id
+          LEFT JOIN Alert a ON mh.history_id = a.history_id
+          WHERE mh.patient_id IN (
+            SELECT patient_id FROM Patient_Caregiver_Assignment
+            WHERE caregiver_id = ? AND (end_date IS NULL OR end_date >= CURDATE())
+          )
+          ORDER BY mh.timestamp DESC
+          LIMIT 40
+        `, [caregiverId || 0]);
+
+        if (!db.isDbConnected()) {
+          const mock = require('../mock_store');
+          const assignedIds = new Set(
+            (mock.assignments || [])
+              .filter(a => Number(a.caregiver_id) === Number(caregiverId) && !a.end_date)
+              .map(a => Number(a.patient_id))
+          );
+          seedRows = (rows || []).filter(r => assignedIds.has(Number(r.patient_id)));
+        } else {
+          seedRows = rows || [];
+        }
+      } else {
+        seedRows = await db.query(`
+          SELECT mh.history_id, mh.patient_id, p.name AS patient_name, mh.message_text, mh.method, mh.timestamp,
+                 a.alert_id, a.severity AS alert_severity, a.status AS alert_status
+          FROM Message_History mh
+          JOIN Patient p ON mh.patient_id = p.patient_id
+          LEFT JOIN Alert a ON mh.history_id = a.history_id
+          ORDER BY mh.timestamp DESC
+          LIMIT 40
+        `);
+      }
+      realtime.seedCaretakerLog(userId, seedRows);
+    }
+
+    let entries = realtime.getCaretakerLog(userId);
+    const { patient_id, status, search, limit } = req.query;
+
+    if (patient_id) {
+      entries = entries.filter(e => Number(e.patient_id) === Number(patient_id));
+    }
+    if (status && status !== 'all') {
+      entries = entries.filter(e => e.status === status);
+    }
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      entries = entries.filter(e =>
+        (e.message_text && e.message_text.toLowerCase().includes(q)) ||
+        (e.patient_name && e.patient_name.toLowerCase().includes(q))
+      );
+    }
+
+    const maxRows = parseInt(limit || '100', 10);
+    res.json({
+      success: true,
+      notify_enabled: realtime.isNotifyEnabled(userId),
+      count: Math.min(entries.length, maxRows),
+      data: entries.slice(0, maxRows)
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// DELETE /api/caregivers/speech-log - Clear caretaker speech log
+router.delete('/speech-log', authenticateToken, authorizeRoles('Caregiver', 'Admin'), (req, res) => {
+  realtime.clearCaretakerLog(req.user.user_id);
+  res.json({ success: true, message: 'Caretaker speech log cleared.' });
+});
 
 // GET /api/caregivers/my-patients - Patients assigned to logged-in caregiver
 router.get('/my-patients', authenticateToken, authorizeRoles('Caregiver', 'Admin', 'Doctor'), async (req, res) => {

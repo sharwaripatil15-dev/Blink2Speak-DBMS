@@ -148,7 +148,7 @@ CREATE TABLE Message_History (
     session_id INT NULL,
     patient_id INT NOT NULL,
     message_text VARCHAR(500) NOT NULL,
-    method ENUM('morse', 'predefined', 'letter-scan') NOT NULL DEFAULT 'morse',
+    method ENUM('morse', 'predefined', 'letter-scan', 'tap') NOT NULL DEFAULT 'morse',
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_to VARCHAR(100) DEFAULT 'Caregiver Desk',
     FOREIGN KEY (session_id) REFERENCES Session(session_id)
